@@ -2,22 +2,22 @@
   <div class="phone-stage">
     <div class="handset">
       <div class="glass-face">
-        <div class="phone-bar" aria-hidden="true"><span>12:30</span><i></i><span>▰</span></div>
-        <div class="phone-pages" aria-label="Sample app screens">
+        <div class="phone-bar" aria-hidden="true"><span>12:30</span><i></i><span class="battery"></span></div>
+        <div class="phone-pages" role="group" aria-label="Sample app screens">
           <section class="phone-page" id="snap-demo" aria-labelledby="snap-title">
             <div class="app-eyeline">SETONE <span>/ FOOD</span></div>
             <h2 id="snap-title">Meal Snap</h2>
             <div id="capture-view">
-              <div class="viewfinder"><img src="assets/sample-lunch.jpg" alt="Sample lunch bowl with rice and golden lentil dal" width="640" height="640"><i aria-hidden="true"></i><span>Sample photo</span></div>
+              <div class="viewfinder"><img src="assets/sample-lunch.jpg" alt="Sample lunch bowl with rice and golden lentil dal" width="640" height="640" draggable="false"><i aria-hidden="true"></i><span>Sample photo</span></div>
               <p class="food-title">Rice &amp; dal</p>
               <button class="phone-action" id="capture">Try sample snap <span aria-hidden="true">→</span></button>
               <p class="offline-demo">Photo → review portions → confirm and log.</p>
             </div>
             <div id="estimate-view" hidden>
-              <p class="phone-kicker">Review estimate</p>
+              <p class="phone-kicker" id="estimate-title" tabindex="-1">Review estimate</p>
               <div class="estimate-item"><img src="assets/sample-lunch.jpg" alt="" width="50" height="50"><b>Rice &amp; dal</b></div>
               <div class="meal-values"><span>Rice <b id="rice-weight">160 g</b></span><span>Dal <b id="dal-weight">180 g</b></span></div>
-              <label class="portion-control">Servings <select id="portion"><option value="0.5">½ serving</option><option selected value="1">1 serving</option><option value="2">2 servings</option></select></label>
+              <fieldset class="phone-choices" id="portions"><legend>Servings eaten</legend><div class="choices"><label><input type="radio" name="servings" value="0.75" autocomplete="off"><span>0.75×</span></label><label><input type="radio" name="servings" value="1" checked autocomplete="off"><span>1×</span></label><label><input type="radio" name="servings" value="1.25" autocomplete="off"><span>1.25×</span></label><label><input type="radio" name="servings" value="1.5" autocomplete="off"><span>1.5×</span></label></div></fieldset>
               <p class="estimate-total"><b id="meal-kcal">480</b> kcal <small>estimated</small></p>
               <button class="phone-action" id="confirm-meal">Confirm and log</button>
             </div>
@@ -30,15 +30,15 @@
           </section>
           <section class="phone-page" id="today-demo" aria-labelledby="today-title">
             <div class="app-eyeline">SETONE <span>/ PLANNER</span></div><h2 id="today-title">Today</h2>
-            <p class="phone-kicker">Monday, October 12</p><div class="sample-energy"><small>Logged energy</small><b id="day-energy">0 kcal</b></div>
-            <ol class="day-list"><li><time>09:00</time>Design studio</li><li><time>12:30</time><span id="lunch-entry">Lunch break</span></li><li><time>14:00</time>Study review</li></ol>
+            <p class="phone-kicker">Monday, October 12</p><div class="sample-energy"><small>Logged energy</small><b id="day-energy">0 kcal</b><small id="day-meals">No meals logged for this date.</small></div>
+            <ol class="day-list"><li><time>09:00</time>Design studio</li><li id="lunch-row"><time>12:30</time><span id="lunch-entry">Lunch break</span></li><li><time>14:00</time>Study review</li></ol>
             <a class="phone-link" href="#today">Explore scheduling ↓</a>
           </section>
           <section class="phone-page" id="study-demo" aria-labelledby="study-demo-title">
             <div class="app-eyeline">SETONE <span>/ STUDY</span></div><h2 id="study-demo-title">Study &amp; Focus</h2>
             <p class="phone-kicker">Biology · October 12</p><div class="topic-sample"><small>Review topic</small><b>Cell division</b></div>
-            <label class="portion-control">Rate topic <select id="sample-rating"><option value="1">Again</option><option value="3">Hard</option><option selected value="7">Good</option><option value="21">Easy</option></select></label>
-            <p class="phone-review" id="next-review">Next review in 7 days.</p>
+            <fieldset class="phone-choices" id="recall"><legend>How well could you recall this topic?</legend><div class="choices"><label><input type="radio" name="recall" value="1" data-date="Tue 13 Oct" autocomplete="off"><span>Again</span></label><label><input type="radio" name="recall" value="3" data-date="Thu 15 Oct" autocomplete="off"><span>Hard</span></label><label><input type="radio" name="recall" value="7" data-date="Mon 19 Oct" checked autocomplete="off"><span>Good</span></label><label><input type="radio" name="recall" value="21" data-date="Mon 2 Nov" autocomplete="off"><span>Easy</span></label></div></fieldset>
+            <p class="phone-review"><small id="next-review">Next review in 7 days</small><b id="next-date">Mon 19 Oct</b></p>
             <a class="phone-link" href="#study">Explore study reviews ↓</a>
           </section>
         </div>

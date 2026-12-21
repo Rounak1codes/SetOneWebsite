@@ -5,16 +5,13 @@ const links = [...document.querySelectorAll('.phone-nav a')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const announce = message => { byId('announcement').textContent = message; };
 
-function selectScreen(index, focusHeading = false) {
-  track.scrollTo({left: index * track.clientWidth, behavior: motion.matches || focusHeading ? 'instant' : 'smooth'});
-  if (focusHeading) {
-    const heading = screens[index].querySelector('h2');
-    heading.tabIndex = -1;
-    heading.focus({preventScroll:true});
-  }
+/* Screens: nav links, touch swipes, and mouse drags all move the same scroll track. */
+const currentScreen = () => Math.round(track.scrollLeft / track.clientWidth);
+function selectScreen(index) {
+  track.scrollTo({left: index * track.clientWidth, behavior: motion.matches ? 'instant' : 'smooth'});
 }
 function markScreen() {
-  const index = Math.round(track.scrollLeft / track.clientWidth);
+  const index = currentScreen();
   links.forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current','true');
     else link.removeAttribute('aria-current');
@@ -26,46 +23,101 @@ links.forEach((link,index) => link.addEventListener('click', event => {
 }));
 track.addEventListener('scroll',markScreen,{passive:true});
 window.addEventListener('resize',markScreen);
+markScreen();
 
-const portion = byId('portion');
+let drag = null;
+let settle;
+track.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a,button,label')) return;
+  clearTimeout(settle);
+  drag = {x:event.clientX, left:track.scrollLeft, screen:currentScreen()};
+  track.classList.add('dragging');
+});
+window.addEventListener('pointermove', event => {
+  if (drag) track.scrollLeft = drag.left + drag.x - event.clientX;
+});
+function endDrag(event) {
+  if (!drag) return;
+  const moved = drag.x - event.clientX;
+  const step = event.type === 'pointerup' && Math.abs(moved) > 40 ? Math.sign(moved) : 0;
+  selectScreen(Math.max(0, Math.min(screens.length - 1, drag.screen + step)));
+  drag = null;
+  // Snapping stays off until the glide ends, otherwise the browser jumps straight to a screen.
+  settle = setTimeout(() => track.classList.remove('dragging'), 500);
+}
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',endDrag);
+
+/* Meal Snap: photo, estimate, servings, confirm, Today. Nothing is stored. */
 const views = ['capture-view','estimate-view','logged-view'];
+const viewfinder = document.querySelector('.viewfinder');
+const servings = byId('portions');
+const checked = group => group.querySelector('input:checked');
 function showMealView(id, focusId) {
+  const active = document.activeElement;
+  const keepFocus = active !== document.body && !byId('snap-demo').contains(active);
   views.forEach(name => { byId(name).hidden = name !== id; });
-  byId(focusId).focus({preventScroll:true});
+  if (!keepFocus) byId(focusId).focus({preventScroll:true});
 }
 function updateEstimate() {
-  const amount = Number(portion.value);
+  const amount = Number(checked(servings).value);
   byId('rice-weight').textContent = 160 * amount + ' g';
   byId('dal-weight').textContent = 180 * amount + ' g';
   byId('meal-kcal').textContent = 480 * amount;
 }
-portion.addEventListener('change',updateEstimate);
-byId('capture').addEventListener('click', () => {
-  showMealView('estimate-view','portion');
+servings.addEventListener('change', () => {
+  updateEstimate();
+  announce(byId('meal-kcal').textContent + ' kcal estimated.');
+});
+function showEstimate() {
+  viewfinder.classList.remove('snapping');
+  showMealView('estimate-view','estimate-title');
   announce('Sample estimate ready. Adjust the servings and confirm to log.');
+}
+byId('capture').addEventListener('click', () => {
+  if (viewfinder.classList.contains('snapping')) return;
+  if (motion.matches) { showEstimate(); return; }
+  viewfinder.classList.add('snapping');
+  setTimeout(showEstimate, 750);
 });
 byId('confirm-meal').addEventListener('click', () => {
   const energy = byId('meal-kcal').textContent + ' kcal';
   byId('day-energy').textContent = energy;
+  byId('day-meals').textContent = '1 meal logged';
   byId('lunch-entry').textContent = 'Rice & dal';
+  byId('lunch-row').classList.add('is-logged');
   byId('saved-summary').textContent = 'Rice & dal · ' + energy + ' added to Today.';
   showMealView('logged-view','open-today');
   announce(byId('saved-summary').textContent);
 });
-byId('open-today').addEventListener('click', () => selectScreen(1,true));
+byId('open-today').addEventListener('click', () => {
+  const heading = byId('today-title');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll:true});
+  selectScreen(1);
+});
+
+/* Study & Focus: the rating sets the next review date. */
+const recall = byId('recall');
+function updateReview() {
+  const {value, dataset} = checked(recall);
+  byId('next-review').textContent = 'Next review in ' + value + (value === '1' ? ' day' : ' days');
+  byId('next-date').textContent = dataset.date;
+}
+recall.addEventListener('change', () => {
+  updateReview();
+  announce(byId('next-review').textContent + ', ' + byId('next-date').textContent + '.');
+});
+
 byId('restart').addEventListener('click', () => {
-  portion.value = '1';
+  servings.querySelector('[value="1"]').checked = true;
+  recall.querySelector('[value="7"]').checked = true;
   updateEstimate();
+  updateReview();
   byId('day-energy').textContent = '0 kcal';
+  byId('day-meals').textContent = 'No meals logged for this date.';
   byId('lunch-entry').textContent = 'Lunch break';
-  byId('sample-rating').value = '7';
-  byId('next-review').textContent = 'Next review in 7 days.';
+  byId('lunch-row').classList.remove('is-logged');
   showMealView('capture-view','capture');
   announce('Sample day reset.');
-});
-byId('sample-rating').addEventListener('change', event => {
-  const days = Number(event.target.value);
-  const message = 'Next review in ' + days + (days === 1 ? ' day.' : ' days.');
-  byId('next-review').textContent = message;
-  announce(message);
 });

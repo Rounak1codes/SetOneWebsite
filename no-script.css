@@ -1,2 +1,2 @@
-#capture, .phone-page .portion-control { display:none; }
+#capture, .phone-page .phone-choices { display:none; }
 .phone-nav a[aria-current=true] {border-color:#4b463c;color:inherit;}
