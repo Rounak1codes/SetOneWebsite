@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131211"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Plan meals, tasks and study on one timeline. See how the SetOne planner works with an interactive phone demo. Download the Android early-access APK."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><noscript><link rel="stylesheet" href="no-script.css"></noscript></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a href="#field">Field guide</a><a class="release-nav" href="#android">Download for Android</a></nav></header><main id="main"><section class="hero" aria-labelledby="intro"><div class="lead"><p class="eyebrow"><i></i> MEAL &amp; SCHEDULE PLANNER</p><h1 id="intro">Your day,<br><em>well set.</em></h1><p class="deck">Meals, tasks and study, together on one timeline. Plan around the commitments that already shape your day.</p><a class="cta" href="#android">Get SetOne for Android <span aria-hidden="true">↓</span></a></div><section class="demo" id="demo" aria-label="Interactive SetOne phone demo">
+  <div class="phone-stage">
+    <div class="handset">
+      <div class="glass-face">
+        <div class="phone-bar" aria-hidden="true"><span>12:30</span><i></i><span class="battery"></span></div>
+        <div class="phone-pages" role="group" aria-label="Sample app screens">
+          <section class="phone-page" id="snap-demo" aria-labelledby="snap-title">
+            <div class="app-eyeline">SETONE <span>/ FOOD</span></div>
+            <h2 id="snap-title">Meal Snap</h2>
+            <div id="capture-view">
+              <div class="viewfinder"><img src="assets/sample-lunch.webp" alt="Sample lunch bowl with rice and golden lentil dal" width="640" height="640" draggable="false"><i aria-hidden="true"></i><span>Sample photo</span></div>
+              <p class="food-title">Rice &amp; dal</p>
+              <button class="phone-action" id="capture">Try sample snap <span aria-hidden="true">→</span></button>
+              <p class="offline-demo">Photo → review portions → confirm and log.</p>
+            </div>
+            <div id="estimate-view" hidden>
+              <p class="phone-kicker" id="estimate-title" tabindex="-1">Review estimate</p>
+              <div class="estimate-item"><img src="assets/sample-lunch.webp" alt="" width="50" height="50"><b>Rice &amp; dal</b></div>
+              <div class="meal-values"><span>Rice <b id="rice-weight">160 g</b></span><span>Dal <b id="dal-weight">180 g</b></span></div>
+              <fieldset class="phone-choices" id="portions"><legend>Servings eaten</legend><div class="choices"><label><input type="radio" name="servings" value="0.75" autocomplete="off"><span>0.75×</span></label><label><input type="radio" name="servings" value="1" checked autocomplete="off"><span>1×</span></label><label><input type="radio" name="servings" value="1.25" autocomplete="off"><span>1.25×</span></label><label><input type="radio" name="servings" value="1.5" autocomplete="off"><span>1.5×</span></label></div></fieldset>
+              <p class="estimate-total"><b id="meal-kcal">480</b> kcal <small>estimated</small></p>
+              <button class="phone-action" id="confirm-meal">Confirm and log</button>
+            </div>
+            <div id="logged-view" hidden>
+              <img class="logged-photo" src="assets/sample-lunch.webp" width="88" height="88" alt="">
+              <p class="food-title">Meal logged</p><p id="saved-summary"></p>
+              <button class="phone-action" id="open-today">View Today →</button>
+              <button class="phone-link" id="restart">Reset demo</button>
+            </div>
+          </section>
+          <section class="phone-page" id="today-demo" aria-labelledby="today-title">
+            <div class="app-eyeline">SETONE <span>/ PLANNER</span></div><h2 id="today-title">Today</h2>
+            <p class="phone-kicker">Monday, October 12</p><div class="sample-energy"><small>Logged energy</small><b id="day-energy">0 kcal</b><small id="day-meals">No meals logged for this date.</small></div>
+            <ol class="day-list"><li><time>09:00</time>Design studio</li><li id="lunch-row"><time>12:30</time><span id="lunch-entry">Lunch break</span></li><li><time>14:00</time>Study review</li></ol>
+            <a class="phone-link" href="#today">Explore scheduling ↓</a>
+          </section>
+          <section class="phone-page" id="study-demo" aria-labelledby="study-demo-title">
+            <div class="app-eyeline">SETONE <span>/ STUDY</span></div><h2 id="study-demo-title">Study &amp; Focus</h2>
+            <p class="phone-kicker">Biology · October 12</p><div class="topic-sample"><small>Review topic</small><b>Cell division</b></div>
+            <fieldset class="phone-choices" id="recall"><legend>How well could you recall this topic?</legend><div class="choices"><label><input type="radio" name="recall" value="1" data-date="Tue 13 Oct" autocomplete="off"><span>Again</span></label><label><input type="radio" name="recall" value="3" data-date="Thu 15 Oct" autocomplete="off"><span>Hard</span></label><label><input type="radio" name="recall" value="7" data-date="Mon 19 Oct" checked autocomplete="off"><span>Good</span></label><label><input type="radio" name="recall" value="21" data-date="Mon 2 Nov" autocomplete="off"><span>Easy</span></label></div></fieldset>
+            <p class="phone-review"><small id="next-review">Next review in 7 days</small><b id="next-date">Mon 19 Oct</b></p>
+            <a class="phone-link" href="#study">Explore study reviews ↓</a>
+          </section>
+        </div>
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <nav class="phone-nav" aria-label="Choose a demo screen"><a href="#snap-demo" aria-current="true">Meal Snap</a><a href="#today-demo">Today</a><a href="#study-demo">Study &amp; Focus</a></nav>
+  <p class="demo-note">Swipe or choose a screen · Sample data only</p>
+</section></section><div id="field" class="field">
+  <nav class="contents" aria-label="Field guide chapters"><span>Field guide</span><a href="#today">Today</a><a href="#nutrition">Nutrition</a><a href="#study">Study &amp; Focus</a></nav>
+  <section class="spread day-spread" id="today" aria-labelledby="day-title">
+    <div class="story"><p class="eyebrow"><i></i>09:00 &nbsp;/&nbsp; TODAY</p><h2 id="day-title">Make room<br>around class.</h2>
+      <p>A fixed class holds its place. SetOne fits flexible tasks into the openings before their deadlines. Pin a block when its time matters.</p>
+      <fieldset><legend>Try extending the sample class</legend><div class="choices"><label><input type="radio" name="class-end" value="ten" checked><span>Ends at 10:00</span></label><label><input type="radio" name="class-end" value="eleven"><span>Ends at 11:00</span></label></div></fieldset>
+    </div>
+    <figure><div class="workbench" aria-hidden="true"><div class="agenda-object">
+      <div class="agenda-sheet"><div class="object-heading">MON 12 OCT <b>Schedule</b></div>
+      <div class="time-grid"><small>09:00</small><small>10:00</small><small>11:00</small><small>12:00</small><small>13:00</small>
+      <div class="slot class-slot"><span>Fixed class</span><b>Design studio</b></div>
+      <div class="slot task-slot"><span>Flexible · 30 min</span><b>Sketch review</b></div>
+      <div class="slot pin-slot"><span>Pinned · 12:00</span><b>Team check-in</b></div></div></div>
+    </div></div><figcaption aria-live="polite" aria-atomic="true"><b>Sample schedule</b><span class="until-ten">Sketch review fits at 10:00.</span><span class="until-eleven">Sketch review moves to 11:00. The noon check-in stays pinned.</span></figcaption></figure>
+  </section>
+  <section class="spread meal-spread" id="nutrition" aria-labelledby="meal-title">
+    <div class="story"><p class="eyebrow"><i></i>12:30 &nbsp;/&nbsp; NUTRITION</p><h2 id="meal-title">Lunch on paper.<br>Lunch on the plate.</h2>
+      <p>Put a meal on the timeline before you eat. When lunch arrives, adjust the portions and log it. Only confirmed meals count toward your daily totals.</p>
+      <fieldset><legend>Compare the same sample lunch</legend><div class="choices"><label><input type="radio" name="meal-state" value="planned" checked><span>Planned</span></label><label><input type="radio" name="meal-state" value="logged"><span>Logged</span></label></div></fieldset>
+    </div>
+    <figure><div class="workbench" aria-hidden="true"><div class="meal-object">
+      <div class="plate"><div class="rice"></div><div class="dal"></div><div class="herbs"></div></div>
+      <div class="meal-slip"><small>SETONE / LUNCH</small><b>Rice &amp; dal</b><div>12:30 <span>1 serving</span></div><hr><small>ADDED TO DAILY TOTAL</small><strong><span class="planned">0</span><span class="logged">480</span> <i>kcal</i></strong><em class="planned">PLANNED</em><em class="logged">LOGGED</em></div>
+    </div></div><figcaption aria-live="polite" aria-atomic="true"><b>Sample meal</b><span class="planned">Planning this serving adds 0 kcal to the day.</span><span class="logged">Logging this sample serving adds 480 kcal.</span></figcaption></figure>
+  </section>
+  <section class="spread study-spread" id="study" aria-labelledby="study-title">
+    <div class="story"><p class="eyebrow"><i></i>14:00 &nbsp;/&nbsp; STUDY &amp; FOCUS</p><h2 id="study-title">A date for<br>the next review.</h2>
+      <p>Study a topic with the focus timer, then rate how it went. The rating sets the interval until your next review. Change it and the same pending review updates.</p>
+      <fieldset><legend>Rate the sample topic</legend><div class="choices"><label><input type="radio" name="rating" value="again"><span>Again</span></label><label><input type="radio" name="rating" value="hard"><span>Hard</span></label><label><input type="radio" name="rating" value="good" checked><span>Good</span></label><label><input type="radio" name="rating" value="easy"><span>Easy</span></label></div></fieldset>
+    </div>
+    <figure><div class="workbench" aria-hidden="true"><div class="study-object"><div class="index-back"></div><div class="topic-card"><small>BIOLOGY &nbsp;/&nbsp; MON 12 OCT</small><b>Cell division</b><div class="cells"><i></i><i></i></div></div><div class="review-card"><small>NEXT REVIEW</small><strong class="when again">Tue 13 Oct</strong><strong class="when hard">Thu 15 Oct</strong><strong class="when good">Mon 19 Oct</strong><strong class="when easy">Mon 2 Nov</strong><div class="rule"></div><span>Review queue</span></div></div></div>
+    <figcaption aria-live="polite" aria-atomic="true"><b>Sample review</b><span class="when again">Again schedules the next review in 1 day, on Tue 13 Oct.</span><span class="when hard">Hard schedules the next review in 3 days, on Thu 15 Oct.</span><span class="when good">Good schedules the next review in 7 days, on Mon 19 Oct.</span><span class="when easy">Easy schedules the next review in 21 days, on Mon 2 Nov.</span></figcaption></figure>
+  </section>
+</div>
+<section class="notes"><div><p class="eyebrow">INSIDE SETONE</p><h2>Around the timeline.</h2></div><dl><div><dt>Meal Snap</dt><dd>Photograph a meal, then review the estimated items and portions before logging. Online recognition uses your own AI provider key with a signed-in adult account.</dd></div><div><dt>Customize SetOne</dt><dd>Choose tools for college, workouts or routines. Keep the ones you use close by with a customizable dock slot.</dd></div><div><dt>On this phone</dt><dd>Use a local planner without signing in. Manual meal logging, saved meals and your schedule work offline.</dd></div></dl></section><section class="release" id="android" aria-labelledby="release-title">
+  <div><p class="eyebrow">ANDROID RELEASE</p><h2 id="release-title">SetOne for Android.</h2>
+  <p id="release-status">Early access · Version 1.0.0 (build 21) · 47 MB · Android 7.0 and later.</p>
+  <a class="release-action" href="/downloads/SetOne-v21.apk" download>Download APK <span aria-hidden="true">↓</span></a></div>
+  <div class="release-art" aria-hidden="true"><div class="icon-stack"><img src="assets/setone.png" width="96" height="96" alt=""></div></div>
+</section>
+<section class="questions" id="questions" aria-labelledby="questions-title">
+  <div><p class="eyebrow">BEFORE YOU START</p><h2 id="questions-title">App FAQ</h2></div>
+  <div class="answers">
+    <details><summary>How do I install the APK?</summary><p>Download the APK on your Android phone, then open the file. If Android asks, allow installs from the app that opened the file. Follow the installation prompts and turn that permission off afterward.</p></details>
+    <details><summary>Can I plan my day offline?</summary><p>Choose <b>Use on this phone</b> to keep a local planner. You can schedule tasks, log meals manually and reuse saved meals offline. Signing in opens a separate synced planner.</p></details>
+    <details><summary>What happens to a Meal Snap photo?</summary><p>With a signed-in adult account and your own AI provider key, SetOne sends a resized photo to the provider through its server. Review the estimated items and portions before saving. <a href="privacy/index.html#online-features">Read about online features</a>.</p></details>
+    <details><summary>How do I export or delete my data?</summary><p>To export, open Settings, then Privacy and data, and choose <b>Export your data</b>. To delete a cloud account, sign in while online and open Account in Settings. <a href="privacy/index.html#your-choices-and-rights">See the full deletion instructions</a>.</p></details>
+  </div>
+</section></main><footer><a class="brand" href="#main"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><div><a href="privacy/index.html">Privacy policy</a><a href="privacy/index.html#your-choices-and-rights">Delete your account</a></div></footer><p id="announcement" class="sr" aria-live="polite"></p></body></html>
