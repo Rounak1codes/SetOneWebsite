@@ -16,7 +16,7 @@ try {
     const response = await fetch(new URL(path, base));
     assert.equal(response.status, status);
     const csp = response.headers.get('content-security-policy') ?? '';
-    for (const directive of ["script-src 'self'", "connect-src 'none'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(csp.split('; ').includes(directive));
+    for (const directive of ["script-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(csp.split('; ').includes(directive));
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     const html = await response.text();
@@ -43,6 +43,12 @@ try {
   for (const path of ['not-a-page','README.md','check.mjs']) assert.equal((await fetch(new URL(path,base))).status,404);
   assert.equal((await fetch(base,{method:'POST'})).status,405);
   assert.ok(pages.get('/').includes('href="' + apkPath + '" download'));
+  for (const path of ['/', '/privacy/']) {
+    assert.ok(pages.get(path).includes('src="/analytics.js"'));
+  }
+  const heroImage = await fetch(new URL('assets/hero-desk.webp', base), {method:'HEAD'});
+  assert.equal(heroImage.status, 200);
+  assert.equal(heroImage.headers.get('content-type'), 'image/webp');
   const apk = await fetch(new URL(apkPath,base));
   assert.equal(apk.status, 200);
   assert.equal(apk.headers.get('content-type'), 'application/vnd.android.package-archive');

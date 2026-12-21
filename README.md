@@ -8,7 +8,7 @@ Website source originally published in [Rounak1codes/SetOneWebsite](https://gith
 
 ## About
 
-This repository hosts the public landing page for SetOne. Built with semantic HTML, 3D CSS perspective, local fonts, and lightweight vanilla JavaScript, it requires no package install, build step, CDN, or app checkout.
+This repository hosts the public landing page for SetOne. It uses semantic HTML, 3D CSS, local fonts and Framer Motion's DOM API for scroll reveals and transitions. The build bundles JavaScript locally with esbuild.
 
 Visitors can explore how SetOne brings meals, tasks, and spaced study reviews together on one timeline — directly inside a swipeable phone demo and an interactive field guide.
 
@@ -17,7 +17,7 @@ Visitors can explore how SetOne brings meals, tasks, and spaced study reviews to
 - **Interactive 3D phone demo:** Try the *Meal Snap* sample photo flow (choose servings and confirm to log into *Today*), swipe or drag across *Meal Snap*, *Today*, and *Study & Focus*, or reset the in-memory sample data.
 - **Interactive field guide:** Extend a fixed class to watch flexible tasks reflow around a pinned block, toggle a sample meal between planned and logged totals, and compare four spaced-review intervals (*Again*, *Hard*, *Good*, *Easy*).
 - **Progressive enhancement & accessibility:** Core screen switching, field guide chapter links, and interactive radio controls work without JavaScript in browsers supporting CSS `:has()`. Respects `prefers-reduced-motion`, switching phone screens immediately.
-- **Zero-dependency static build:** Fast local `Newsreader` and `Public Sans` WOFF2 fonts, WebP imagery, a matching `404.html`, strict `_headers` security policies, and an Android release FAQ and privacy policy page.
+- **Static output:** Local `Newsreader` and `Public Sans` WOFF2 fonts, WebP imagery, the Android APK, a matching `404.html`, and security headers.
 
 <details>
 <summary>Full-page preview</summary>
@@ -28,10 +28,11 @@ Visitors can explore how SetOne brings meals, tasks, and spaced study reviews to
 
 ## Run Locally
 
-Open `index.html` directly, or start the loopback preview server:
+Install dependencies and start the loopback preview server:
 
 ```sh
-node preview.mjs
+npm ci
+npm run dev
 ```
 
 Visit `http://127.0.0.1:4173/` (pass an optional port argument to change it, and stop with `Ctrl+C`). The preview binds only to this computer and serves strictly its public file list.
@@ -41,7 +42,7 @@ Visit `http://127.0.0.1:4173/` (pass an optional port argument to change it, and
 Run local link, asset, header, and HTTP checks:
 
 ```sh
-node check.mjs
+npm test
 ```
 
 Run launch-readiness checks before announcing app availability:
@@ -54,7 +55,8 @@ The checks verify the download link, attachment headers and APK checksum. The la
 
 ## Notes & Publishing
 
-- **Vercel:** `vercel.json` runs `node build.mjs` to copy the website and APK into `public/` for deployment.
+- **Vercel:** `vercel.json` runs `npm run build` to create the website and APK output in `public/`.
+- **Analytics:** The Vercel production build enables page views on the landing and privacy pages through `@vercel/analytics`. Local previews skip analytics. Query strings and fragments are removed from the reported page URL.
 - **APK updates:** Replace the file in `downloads/` and update its link and build details in `index.html`, its filename in `preview.mjs` and `vercel.json`, and its filename and SHA-256 in `check.mjs`. Run `node check.mjs --launch` before pushing.
 - **Keep out of the public root:** Development scripts, repository metadata, `originals/` (source TTF fonts and JPEG photo behind the optimized WOFF2/WebP assets), and `screenshots/` (README previews only).
 - **Security headers:** `_headers` contains the HTTP response policies used by the preview server. Include it in the published root on hosts that support it, or replicate those headers in host configuration. Verify them on the live HTTPS domain (including privacy and 404 responses), along with the certificate, HTTP-to-HTTPS redirect, mobile layout, real-device assistive technology, and store availability before launch.

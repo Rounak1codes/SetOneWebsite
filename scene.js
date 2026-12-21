@@ -1,14 +1,36 @@
+import {animate, inView, stagger} from 'framer-motion/dom';
+
 const byId = id => document.getElementById(id);
 const track = document.querySelector('.phone-pages');
 const screens = [...track.children];
 const links = [...document.querySelectorAll('.phone-nav a')];
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const announce = message => { byId('announcement').textContent = message; };
+
+const ease = [.22, 1, .36, 1];
+const reveal = (target, {distance = 18, duration = .62, delay = 0} = {}) => {
+  if (reducedMotion.matches) return;
+  animate(target, {opacity:[.55, 1], transform:[`translateY(${distance}px)`, 'translateY(0px)']}, {duration, delay, ease});
+};
+
+if (!reducedMotion.matches) {
+  reveal('.lead > *', {distance:12, delay:stagger(.06)});
+  reveal('.demo', {distance:18, delay:.11});
+  inView('.spread .workbench, .field-intro, .release', element => {
+    reveal(element);
+  }, {amount:.2});
+}
+
+document.querySelectorAll('.spread fieldset').forEach(fieldset => {
+  fieldset.addEventListener('change', () => {
+    reveal(fieldset.closest('.spread').querySelector('figcaption'), {distance:5, duration:.3});
+  });
+});
 
 /* Screens: nav links, touch swipes, and mouse drags all move the same scroll track. */
 const currentScreen = () => Math.round(track.scrollLeft / track.clientWidth);
 function selectScreen(index) {
-  track.scrollTo({left: index * track.clientWidth, behavior: motion.matches ? 'instant' : 'smooth'});
+  track.scrollTo({left: index * track.clientWidth, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
 }
 function markScreen() {
   const index = currentScreen();
@@ -57,6 +79,7 @@ function showMealView(id, focusId) {
   const active = document.activeElement;
   const keepFocus = active !== document.body && !byId('snap-demo').contains(active);
   views.forEach(name => { byId(name).hidden = name !== id; });
+  reveal(byId(id), {distance:10, duration:.38});
   if (!keepFocus) byId(focusId).focus({preventScroll:true});
 }
 function updateEstimate() {
@@ -76,7 +99,7 @@ function showEstimate() {
 }
 byId('capture').addEventListener('click', () => {
   if (viewfinder.classList.contains('snapping')) return;
-  if (motion.matches) { showEstimate(); return; }
+  if (reducedMotion.matches) { showEstimate(); return; }
   viewfinder.classList.add('snapping');
   setTimeout(showEstimate, 750);
 });
@@ -106,6 +129,7 @@ function updateReview() {
 }
 recall.addEventListener('change', () => {
   updateReview();
+  reveal(byId('next-date'), {distance:5, duration:.3});
   announce(byId('next-review').textContent + ', ' + byId('next-date').textContent + '.');
 });
 

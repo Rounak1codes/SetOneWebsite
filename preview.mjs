@@ -1,15 +1,16 @@
 import http from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
 import {extname} from 'node:path';
 
+const root = new URL('./public/', import.meta.url);
+
 const publicFiles = new Set([
-  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/no-script.css', '/scene.js',
-  '/assets/newsreader.woff2', '/assets/public.woff2', '/assets/setone.png', '/assets/sample-lunch.webp',
-  '/assets/Newsreader-LICENSE.txt', '/assets/PublicSans-LICENSE.txt',
+  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/no-script.css', '/landing.css', '/scene.js', '/analytics.js',
+  ...(await readdir(new URL('assets/', root))).map(name => '/assets/' + name),
   '/downloads/SetOne-v21.apk',
 ]);
 const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.txt':'text/plain', '.apk':'application/vnd.android.package-archive'};
-const notFound = await readFile(new URL('./404.html', import.meta.url));
+const notFound = await readFile(new URL('404.html', root));
 const headerFile = await readFile(new URL('./_headers', import.meta.url), 'utf8');
 const headers = {};
 for (const line of headerFile.trim().split(/\r?\n/).slice(1)) {
@@ -33,7 +34,7 @@ const server = http.createServer(async (request, response) => {
     if (path.endsWith('/')) path += 'index.html';
     if (!publicFiles.has(path)) throw Error();
     if (extname(path) === '.apk') response.setHeader('Content-Disposition', 'attachment; filename="SetOne-v21.apk"');
-    const content = await readFile(new URL('.' + path, import.meta.url));
+    const content = await readFile(new URL('.' + path, root));
     response.writeHead(200, {'Content-Type':types[extname(path)], 'Content-Length':content.length});
     response.end(request.method === 'HEAD' ? undefined : content);
   } catch {
