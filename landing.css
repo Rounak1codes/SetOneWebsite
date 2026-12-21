@@ -103,18 +103,7 @@ a:focus-visible, button:focus-visible { outline-color: #685810; }
   background: radial-gradient(ellipse 400px 220px at 50% 63%, #f5ebc3 0%, #faf5e0 48%, transparent 100%);
 }
 .phone-stage::before { content: none; }
-.handset, .handset:focus-within, .handset:hover { transform: none; }
-.handset {
-  z-index: 1;
-  width: min(100%, var(--handset-width));
-  padding: 3px;
-  background: #302f2a;
-  border: 1px solid #58564b;
-  box-shadow: 0 18px 38px #3c352732, 0 3px 5px #302a2429;
-}
-.glass-face { color-scheme: dark; }
-.phone-page a:focus-visible, .phone-page button:focus-visible { outline-color: var(--yellow); }
-.phone-choices .choices span { min-height: 48px; }
+.handset { z-index: 1; width: min(100%, var(--handset-width)); }
 
 .stage-notes { position: absolute; inset: 0; pointer-events: none; }
 .stage-note {
@@ -200,9 +189,10 @@ a:focus-visible, button:focus-visible { outline-color: #685810; }
   max-width: 100%;
   margin: 5px auto 0;
   padding: 3px;
-  flex-wrap: nowrap;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 2px;
-  border-radius: 999px;
+  border-radius: 21px;
   background: #f0ede4;
 }
 .phone-nav a {

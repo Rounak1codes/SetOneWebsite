@@ -1,11 +1,9 @@
 import {animate, inView, stagger} from 'framer-motion/dom';
 
-const byId = id => document.getElementById(id);
 const track = document.querySelector('.phone-pages');
 const screens = [...track.children];
 const links = [...document.querySelectorAll('.phone-nav a')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const announce = message => { byId('announcement').textContent = message; };
 
 const ease = [.22, 1, .36, 1];
 const reveal = (target, {distance = 18, duration = .62, delay = 0} = {}) => {
@@ -72,79 +70,3 @@ function endDrag(event) {
 }
 window.addEventListener('pointerup',endDrag);
 window.addEventListener('pointercancel',endDrag);
-
-/* Meal Snap: photo, estimate, servings, confirm, Today. Nothing is stored. */
-const views = ['capture-view','estimate-view','logged-view'];
-const viewfinder = document.querySelector('.viewfinder');
-const servings = byId('portions');
-const checked = group => group.querySelector('input:checked');
-function showMealView(id, focusId) {
-  const active = document.activeElement;
-  const keepFocus = active !== document.body && !byId('snap-demo').contains(active);
-  views.forEach(name => { byId(name).hidden = name !== id; });
-  reveal(byId(id), {distance:10, duration:.38});
-  if (!keepFocus) byId(focusId).focus({preventScroll:true});
-}
-function updateEstimate() {
-  const amount = Number(checked(servings).value);
-  byId('rice-weight').textContent = 160 * amount + ' g';
-  byId('dal-weight').textContent = 180 * amount + ' g';
-  byId('meal-kcal').textContent = 480 * amount;
-}
-servings.addEventListener('change', () => {
-  updateEstimate();
-  announce(byId('meal-kcal').textContent + ' kcal estimated.');
-});
-function showEstimate() {
-  viewfinder.classList.remove('snapping');
-  showMealView('estimate-view','estimate-title');
-  announce('Sample estimate ready. Adjust the servings and confirm to log.');
-}
-byId('capture').addEventListener('click', () => {
-  if (viewfinder.classList.contains('snapping')) return;
-  if (reducedMotion.matches) { showEstimate(); return; }
-  viewfinder.classList.add('snapping');
-  setTimeout(showEstimate, 750);
-});
-byId('confirm-meal').addEventListener('click', () => {
-  const energy = byId('meal-kcal').textContent + ' kcal';
-  byId('day-energy').textContent = energy;
-  byId('day-meals').textContent = '1 meal logged';
-  byId('lunch-entry').textContent = 'Rice & dal';
-  byId('lunch-row').classList.add('is-logged');
-  byId('saved-summary').textContent = 'Rice & dal · ' + energy + ' added to Today.';
-  showMealView('logged-view','open-today');
-  announce(byId('saved-summary').textContent);
-});
-byId('open-today').addEventListener('click', () => {
-  const heading = byId('today-title');
-  heading.tabIndex = -1;
-  heading.focus({preventScroll:true});
-  selectScreen(1);
-});
-
-/* Study & Focus: the rating sets the next review date. */
-const recall = byId('recall');
-function updateReview() {
-  const {value, dataset} = checked(recall);
-  byId('next-review').textContent = 'Next review in ' + value + (value === '1' ? ' day' : ' days');
-  byId('next-date').textContent = dataset.date;
-}
-recall.addEventListener('change', () => {
-  updateReview();
-  reveal(byId('next-date'), {distance:5, duration:.3});
-  announce(byId('next-review').textContent + ', ' + byId('next-date').textContent + '.');
-});
-
-byId('restart').addEventListener('click', () => {
-  servings.querySelector('[value="1"]').checked = true;
-  recall.querySelector('[value="7"]').checked = true;
-  updateEstimate();
-  updateReview();
-  byId('day-energy').textContent = '0 kcal';
-  byId('day-meals').textContent = 'No meals logged for this date.';
-  byId('lunch-entry').textContent = 'Lunch break';
-  byId('lunch-row').classList.remove('is-logged');
-  showMealView('capture-view','capture');
-  announce('Sample day reset.');
-});

@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 
 const output = new URL('./public/', import.meta.url);
 await mkdir(output, {recursive:true});
-for (const path of ['index.html', '404.html', 'style.css', 'phone.css', 'no-script.css', 'landing.css', 'assets', 'privacy', 'downloads']) {
+for (const path of ['index.html', '404.html', 'style.css', 'phone.css', 'landing.css', 'assets', 'privacy', 'downloads']) {
   await cp(new URL(path, import.meta.url), new URL(path, output), {recursive:true});
 }
 

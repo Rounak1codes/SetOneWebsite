@@ -4,27 +4,18 @@
 
 Website source originally published in [Rounak1codes/SetOneWebsite](https://github.com/Rounak1codes/SetOneWebsite).
 
-![SetOne website hero featuring the 3D interactive phone demo](screenshots/hero.webp)
-
 ## About
 
 This repository hosts the public landing page for SetOne. It uses semantic HTML, 3D CSS, local fonts and Framer Motion's DOM API for scroll reveals and transitions. The build bundles JavaScript locally with esbuild.
 
-Visitors can explore how SetOne brings meals, tasks, and spaced study reviews together on one timeline — directly inside a swipeable phone demo and an interactive field guide.
+Visitors can explore real Android screens with labeled demo data, then try the interactive scheduling, nutrition, and study field guide.
 
 ## What's Inside
 
-- **Interactive 3D phone demo:** Try the *Meal Snap* sample photo flow (choose servings and confirm to log into *Today*), swipe or drag across *Meal Snap*, *Today*, and *Study & Focus*, or reset the in-memory sample data.
+- **Android screenshot gallery:** Swipe or choose a screen to browse Meal Snap, Today, Schedule, Nutrition, Activities, Water, and Coach. The website adds example timeline entries and totals over the captures.
 - **Interactive field guide:** Extend a fixed class to watch flexible tasks reflow around a pinned block, toggle a sample meal between planned and logged totals, and compare four spaced-review intervals (*Again*, *Hard*, *Good*, *Easy*).
 - **Progressive enhancement & accessibility:** Core screen switching, field guide chapter links, and interactive radio controls work without JavaScript in browsers supporting CSS `:has()`. Respects `prefers-reduced-motion`, switching phone screens immediately.
 - **Static output:** Local `Newsreader` and `Public Sans` WOFF2 fonts, WebP imagery, the Android APK, a matching `404.html`, and security headers.
-
-<details>
-<summary>Full-page preview</summary>
-
-![Full-page view of the SetOne website](screenshots/full-page.webp)
-
-</details>
 
 ## Run Locally
 

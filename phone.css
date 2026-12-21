@@ -1,126 +1,173 @@
-/* The interactive handset in the hero. Each screen carries the colour of its field guide chapter. */
-.demo { min-width: 0; padding: 20px 0; text-align: center; scroll-margin-top: 8px; }
+/* Real Android captures share a horizontal scroll track inside the handset. */
+.demo { min-width: 0; text-align: center; scroll-margin-top: 8px; }
 .phone-stage {
-  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr); justify-items: center;
-  perspective: 900px; padding: 20px 10px 24px;
-  background: radial-gradient(ellipse at 52% 48%,#59492d68,transparent 64%);
-}
-.phone-stage::before {
-  content: ""; position: absolute; inset: 3% 0; z-index: -1;
-  background-image: radial-gradient(#bcb09558 .9px,transparent 1px); background-size: 18px 18px;
-  mask-image: radial-gradient(ellipse,#000,transparent 70%);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
 }
 .handset {
-  position: relative; width: min(100%,286px); border-radius: 36px; padding: 5px;
-  background: linear-gradient(125deg,#bab5a7,#393832 17%,#9c998e 42%,#373630 64%,#888374);
-  transform: rotateY(-13deg) rotateX(5deg) rotateZ(-3deg); transform-style: preserve-3d;
-  box-shadow: 1px 1px #b2afa3,3px 2px #494840,5px 3px #747166,7px 5px #33312b,14px 21px 26px #0009;
-  transition: transform .5s cubic-bezier(.2,.75,.25,1);
+  position: relative;
+  width: min(100%, 276px);
+  padding: 3px;
+  border: 1px solid #58564b;
+  border-radius: 32px;
+  background: #302f2a;
+  box-shadow: 0 18px 38px #3c352732, 0 3px 5px #302a2429;
 }
 .handset::before {
-  content: ""; position: absolute; right: -6px; top: 100px; width: 4px; height: 42px; border-radius: 3px;
-  background: linear-gradient(90deg,#302e28,#a9a494); transform: translateZ(-3px);
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 100px;
+  width: 3px;
+  height: 41px;
+  border-radius: 3px;
+  background: #57544c;
 }
-.handset:focus-within,.handset:hover { transform: rotateY(-3deg) rotateX(1deg) rotateZ(-1deg); }
-.glass-face { overflow: hidden; border: 4px solid #0c0c0b; border-radius: 31px; background: #171614; color: var(--text); text-align: left; }
-.phone-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 5px; font: bold 10px Public,sans-serif; color: #dedbd2; }
-.phone-bar > * { flex: 0 0 46px; }
-.phone-bar i { height: 12px; border-radius: 10px; background: #050505; box-shadow: inset -4px 1px #292824; }
-.battery::before {
-  content: ""; display: block; width: 17px; height: 9px; margin-left: auto; border: 1px solid #dedbd2; border-radius: 3px;
-  background: linear-gradient(#dedbd2,#dedbd2) 1px 1px/10px 5px no-repeat;
+.glass-face { overflow: hidden; border-radius: 27px; background: #131211; }
+.phone-pages {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
 }
-.home-indicator { width: 72px; height: 4px; margin: 9px auto 6px; border-radius: 5px; background: #c4c0b5; }
-
-/* Screens */
-.phone-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .phone-pages::-webkit-scrollbar { display: none; }
 .phone-pages.dragging { scroll-snap-type: none; cursor: grabbing; }
-.phone-page { --ink: var(--orange); flex: 0 0 100%; min-width: 0; min-height: 406px; padding: 12px 16px 3px; scroll-snap-align: start; scroll-snap-stop: always; }
-#today-demo,.phone-nav a:nth-child(2) { --ink: var(--yellow); }
-#study-demo,.phone-nav a:nth-child(3) { --ink: var(--green); }
-.app-eyeline,.phone-kicker,.viewfinder span { font: 10px/1.5 Consolas,monospace; letter-spacing: .1em; }
-.app-eyeline { color: var(--ink); }
-.app-eyeline span { color: #bcb7ab; }
-.phone-page h2 { margin: 7px 0 12px; font: italic 500 32px/1 News,Georgia,serif; letter-spacing: -.04em; }
-.phone-page [tabindex="-1"] { outline: 0; }
-.phone-kicker { margin: 4px 0 12px; color: #c5beaf; }
-.phone-action,.phone-link,.phone-nav a { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 14px; }
-.phone-action { width: 100%; gap: 14px; border: 0; border-radius: 7px; background: var(--orange); color: #211b14; font-weight: bold; transition: background .2s; }
-.phone-action:hover { background: #ffb775; }
-.phone-link { width: 100%; border: 0; background: none; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.phone-page a:focus-visible,.phone-page button:focus-visible { outline-offset: -3px; }
-.phone-page .phone-action:focus-visible { outline-color: #211b14; outline-offset: -6px; }
-.phone-choices { min-width: 0; margin: 0; padding: 0; border: 0; }
-.phone-choices legend { padding: 0; margin-bottom: 6px; font-size: 12px; color: #c5beaf; }
-.phone-choices .choices { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
-.phone-choices .choices span { min-height: 44px; padding: 0; font-size: 13px; }
-
-/* Meal Snap */
-.viewfinder { position: relative; height: 165px; overflow: hidden; border-radius: 9px; background: #38342a; }
-.viewfinder img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.viewfinder span { position: absolute; bottom: 8px; left: 10px; padding: 2px 6px; border-radius: 2px; background: #171614e8; color: white; }
-.viewfinder i {
-  position: absolute; inset: 12px;
-  background: linear-gradient(white,white) left top/17px 2px,linear-gradient(white,white) left top/2px 17px,linear-gradient(white,white) right bottom/17px 2px,linear-gradient(white,white) right bottom/2px 17px;
-  background-repeat: no-repeat;
+.phone-page {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  aspect-ratio: 9 / 20;
+  container-type: inline-size;
+  color: #f3f0e8;
+  text-align: left;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
-.viewfinder::after {
-  content: ""; position: absolute; inset: 0; transform: translateY(-101%);
-  background: linear-gradient(transparent 45%,#ffa55266); border-bottom: 2px solid var(--orange);
-}
-.snapping img { animation: shutter .75s ease-out; }
-.snapping i { animation: frame .75s cubic-bezier(.2,.75,.25,1) both; }
-.snapping::after { animation: scan .6s .15s cubic-bezier(.45,.05,.35,1) both; }
-@keyframes shutter { 0% { filter: brightness(1); } 12% { filter: brightness(2.2); } 45%,100% { filter: brightness(1); } }
-@keyframes frame { to { inset: 24px; } }
-@keyframes scan { to { transform: translateY(0); } }
-.food-title { margin: 8px 0; font: italic 500 23px News,Georgia,serif; }
-.offline-demo,.demo-note { margin: 8px 0; font-size: 12px; line-height: 1.5; color: #b8b2a6; }
-.estimate-item { display: flex; align-items: center; gap: 10px; }
-.estimate-item img,.logged-photo { object-fit: cover; border-radius: 10px; }
-.meal-values { margin: 6px 0 10px; }
-.meal-values span { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.meal-values b,.estimate-total b,.sample-energy b,.day-list time { font-variant-numeric: tabular-nums; }
-.estimate-total { margin: 8px 0; }
-.estimate-total b { font-size: 24px; color: var(--orange); }
-.estimate-total small { color: var(--muted); }
+.phone-page img { display: block; width: 100%; height: auto; }
 
-/* Today, Study & Focus. Panel tints are the app's own surface colours. */
-.sample-energy,.topic-sample { padding: 12px 14px; border-radius: 8px; background: #34301a; }
-.topic-sample { margin-bottom: 14px; background: #1f3321; }
-.sample-energy small,.topic-sample small { display: block; font-size: 12px; color: #d2ccbd; }
-.sample-energy b,.topic-sample b { display: block; font-size: 23px; line-height: 1.35; }
-.sample-energy b { color: var(--yellow); }
-.day-list { margin: 14px 0 10px; padding: 0; list-style: none; }
-.day-list li { --mark: var(--yellow); display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.day-list li::after { content: ""; width: 7px; height: 7px; margin-left: auto; background: var(--mark); }
-.day-list li:last-child { --mark: var(--green); }
-.day-list time { color: var(--muted); }
-#lunch-row { --mark: #6b6559; }
-#lunch-row.is-logged { --mark: var(--orange); }
-.is-logged #lunch-entry { color: var(--orange); font-weight: bold; }
-.phone-review { margin: 14px 0 4px; }
-.phone-review small { display: block; font-size: 12px; color: #c5beaf; }
-.phone-review b { display: inline-block; font: italic 500 30px/1.15 News,Georgia,serif; color: var(--green); }
-
-/* Screen picker */
-.phone-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; }
-.phone-nav a { --ink: var(--orange); padding: 0 12px; border-bottom: 2px solid #4b463c; transition: color .2s,border-color .2s; }
-.phone-nav a[aria-current=true] { border-color: var(--ink); color: var(--ink); }
-
-@media(max-width:650px) {
-  .demo { padding: 10px 0 20px; }
-  .phone-stage { padding: 18px 12px 25px; }
-  .handset { transform: rotateY(-8deg) rotateZ(-2deg); }
-  .phone-nav a { padding: 0 8px; }
+.snap-screen { background: #201f1a; }
+.snap-screen img { position: absolute; top: 14.25%; }
+.snap-heading {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14.25%;
+  display: flex;
+  align-items: end;
+  padding: 0 5% 7%;
+  border-bottom: 1px solid #47443b;
+  font: italic 500 6.5cqw/1 News, Georgia, serif;
 }
-@media(max-width:350px) {
-  header nav { gap: 10px; }
-  header nav a { font-size: 12px; white-space: nowrap; }
-  header .brand { gap: 7px; font-size: 20px; }
-  header .brand img { width: 30px; height: 30px; }
+.snap-heading::before {
+  content: '';
+  position: absolute;
+  top: 38%;
+  left: 44%;
+  width: 12%;
+  height: 2px;
+  border-radius: 999px;
+  background: #7a7569;
 }
-@media(prefers-reduced-motion:reduce) {
-  .handset,.handset:focus-within,.handset:hover { transform: rotateY(-4deg); }
+.snap-meal {
+  position: absolute;
+  inset: 36.1% 14% auto 8%;
+  min-height: 3.6%;
+  display: grid;
+  align-items: center;
+  padding-inline: 1%;
+  color: #f3f0e8;
+  background: #27261f;
+  font-size: 4.3cqw;
+  font-weight: 700;
+}
+
+.preview-timeline {
+  position: absolute;
+  inset: 17.85% 4.15% 59.2%;
+  display: grid;
+  align-content: center;
+  padding: 2.9%;
+  gap: 3px;
+  border: 1px solid #47443a;
+  border-radius: 5.6cqw;
+  background: linear-gradient(145deg, #29271f, #20201a);
+}
+.schedule-screen .preview-timeline {
+  inset: 69.55% 4.05% 14.25%;
+  clip-path: polygon(0 0, 100% 0, 100% 74%, 83% 74%, 83% 100%, 0 100%);
+}
+.preview-block {
+  --preview-accent: #f4e04d;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 20.5% 1fr;
+  align-items: center;
+  gap: 5px;
+  padding: 2% 3%;
+  border-left: 2px solid var(--preview-accent);
+  border-radius: 4px;
+  background: #ffffff09;
+  font-size: 4.15cqw;
+  line-height: 1.15;
+}
+.preview-meal { --preview-accent: #ffa552; }
+.preview-review { --preview-accent: #7ee081; }
+.preview-block time { color: var(--preview-accent); font-variant-numeric: tabular-nums; }
+.preview-block strong, .preview-block small { display: block; }
+.preview-block small { font-size: 3.3cqw; color: #beb9ab; }
+.schedule-summary {
+  position: absolute;
+  inset: 38.5% 35% auto 8%;
+  padding: 1% 0;
+  background: linear-gradient(110deg, #28261e, #23231c);
+  color: #bdb9aa;
+  font-size: 4.25cqw;
+  line-height: 1.36;
+}
+
+.nutrition-energy {
+  position: absolute;
+  inset: 17.4% 49% auto 7.6%;
+  padding: 1.7% 0 1%;
+  display: grid;
+  gap: 3px;
+  background: linear-gradient(100deg, #2d2a20, #28261d);
+  color: #beb9ab;
+  font-size: 4.15cqw;
+}
+.nutrition-energy strong, .activity-distance { color: #f3f0e8; font-size: 8.2cqw; line-height: 1; font-weight: 700; }
+.nutrition-energy small, .activity-distance small { font-size: 4.3cqw; }
+.macro-value {
+  position: absolute;
+  right: 7.6%;
+  width: 21%;
+  text-align: right;
+  color: #f3f0e8;
+  background: #27261e;
+  font: 700 4.5cqw/1.27 Public, sans-serif;
+}
+.protein-value { top: 52.45%; }
+.carb-value { top: 57.2%; }
+.fat-value { top: 61.9%; }
+.nutrition-meal {
+  position: absolute;
+  inset: 81.1% 27% auto 15%;
+  min-height: 5.4%;
+  background: #27261e;
+  font-size: 4.6cqw;
+}
+.nutrition-meal strong, .nutrition-meal small { display: block; }
+.nutrition-meal small { color: #bdb9aa; font-size: 3.9cqw; }
+.activity-distance {
+  position: absolute;
+  inset: 17.65% 46% auto 8.4%;
+  min-height: 5%;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  background: linear-gradient(90deg, #282b22, #24281f);
 }

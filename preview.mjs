@@ -5,7 +5,7 @@ import {extname} from 'node:path';
 const root = new URL('./public/', import.meta.url);
 
 const publicFiles = new Set([
-  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/no-script.css', '/landing.css', '/scene.js', '/analytics.js',
+  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/landing.css', '/scene.js', '/analytics.js',
   ...(await readdir(new URL('assets/', root))).map(name => '/assets/' + name),
   '/downloads/SetOne-v22.apk',
 ]);
