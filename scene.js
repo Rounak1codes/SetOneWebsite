@@ -1,63 +1,71 @@
-const book = document.querySelector('.book');
-const model = document.querySelector('.model');
-const turn = document.querySelector('#turn');
-const leaves = [...document.querySelectorAll('[data-leaf]')];
+const byId = id => document.getElementById(id);
+const track = document.querySelector('.phone-pages');
+const screens = [...track.children];
+const links = [...document.querySelectorAll('.phone-nav a')];
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const announce = message => { byId('announcement').textContent = message; };
 
-const caption = document.querySelector('.object-caption > span:nth-child(2)');
-const status = document.querySelector('#announcement');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const names = ['Today', 'Nutrition', 'Study & Focus'];
-let active = 0;
-let alternate = false;
-let drag = null;
-
-function show(index) {
-  active = index;
-  for (const leaf of leaves) {
-    leaf.dataset.depth = (Number(leaf.dataset.leaf) - index + leaves.length) % leaves.length;
+function selectScreen(index, focusHeading = false) {
+  track.scrollTo({left: index * track.clientWidth, behavior: motion.matches || focusHeading ? 'instant' : 'smooth'});
+  if (focusHeading) {
+    const heading = screens[index].querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
   }
-
-  caption.textContent = names[index] + ' / Sample day';
-  status.textContent = names[index] + ' is the front layer.';
 }
-
-function view(yaw, pitch) {
-  book.style.setProperty('--yaw', yaw + 'deg');
-  book.style.setProperty('--pitch', pitch + 'deg');
+function markScreen() {
+  const index = Math.round(track.scrollLeft / track.clientWidth);
+  links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current','true');
+    else link.removeAttribute('aria-current');
+  });
 }
+links.forEach((link,index) => link.addEventListener('click', event => {
+  event.preventDefault();
+  selectScreen(index);
+}));
+track.addEventListener('scroll',markScreen,{passive:true});
+window.addEventListener('resize',markScreen);
 
-function resetView() {
-  alternate = false;
-  turn.setAttribute('aria-pressed', 'false');
-  view(-19, 32);
+const portion = byId('portion');
+const views = ['capture-view','estimate-view','logged-view'];
+function showMealView(id, focusId) {
+  views.forEach(name => { byId(name).hidden = name !== id; });
+  byId(focusId).focus({preventScroll:true});
 }
-
-const next = document.createElement('button');
-next.textContent = 'Next layer →';
-next.addEventListener('click', () => show((active + 1) % leaves.length));
-turn.before(next);
-turn.hidden = false;
-turn.addEventListener('click', () => {
-  alternate = !alternate;
-  turn.setAttribute('aria-pressed', String(alternate));
-  view(alternate ? 24 : -19, alternate ? 13 : 32);
+function updateEstimate() {
+  const amount = Number(portion.value);
+  byId('rice-weight').textContent = 160 * amount + ' g';
+  byId('dal-weight').textContent = 180 * amount + ' g';
+  byId('meal-kcal').textContent = 480 * amount;
+}
+portion.addEventListener('change',updateEstimate);
+byId('capture').addEventListener('click', () => {
+  showMealView('estimate-view','portion');
+  announce('Sample estimate ready. Adjust the servings and confirm to log.');
 });
-
-model.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || reduced.matches) return;
-  drag = {x: event.clientX, y: event.clientY, yaw: parseFloat(book.style.getPropertyValue('--yaw')) || -19, pitch: parseFloat(book.style.getPropertyValue('--pitch')) || 32};
-  model.setPointerCapture(event.pointerId);
-  book.classList.add('dragging');
+byId('confirm-meal').addEventListener('click', () => {
+  const energy = byId('meal-kcal').textContent + ' kcal';
+  byId('day-energy').textContent = energy;
+  byId('lunch-entry').textContent = 'Rice & dal';
+  byId('saved-summary').textContent = 'Rice & dal · ' + energy + ' added to Today.';
+  showMealView('logged-view','open-today');
+  announce(byId('saved-summary').textContent);
 });
-model.addEventListener('pointermove', event => {
-  if (!drag) return;
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  view(clamp(drag.yaw + (event.clientX - drag.x) * .32, -52, 52), clamp(drag.pitch - (event.clientY - drag.y) * .2, 8, 58));
+byId('open-today').addEventListener('click', () => selectScreen(1,true));
+byId('restart').addEventListener('click', () => {
+  portion.value = '1';
+  updateEstimate();
+  byId('day-energy').textContent = '0 kcal';
+  byId('lunch-entry').textContent = 'Lunch break';
+  byId('sample-rating').value = '7';
+  byId('next-review').textContent = 'Next review in 7 days.';
+  showMealView('capture-view','capture');
+  announce('Sample day reset.');
 });
-function finishDrag() {
-  drag = null;
-  book.classList.remove('dragging');
-}
-model.addEventListener('lostpointercapture', finishDrag);
-reduced.addEventListener('change', () => { finishDrag(); resetView(); });
-show(0);
+byId('sample-rating').addEventListener('change', event => {
+  const days = Number(event.target.value);
+  const message = 'Next review in ' + days + (days === 1 ? ' day.' : ' days.');
+  byId('next-review').textContent = message;
+  announce(message);
+});
