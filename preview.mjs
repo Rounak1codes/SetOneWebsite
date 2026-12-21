@@ -1,22 +1,41 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
-import {resolve, sep, extname} from 'node:path';
+import {extname} from 'node:path';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const publicFiles = new Set([
+  '/index.html', '/privacy/index.html', '/style.css', '/no-script.css', '/scene.js',
+  '/assets/newsreader.ttf', '/assets/public.ttf', '/assets/setone.png',
+  '/assets/Newsreader-LICENSE.txt', '/assets/PublicSans-LICENSE.txt',
+]);
 const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.ttf':'font/ttf', '.png':'image/png', '.txt':'text/plain'};
+const headerFile = await readFile(new URL('./_headers', import.meta.url), 'utf8');
+const headers = {};
+for (const line of headerFile.trim().split(/\r?\n/).slice(1)) {
+  const colon = line.indexOf(':');
+  headers[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+}
 const server = http.createServer(async (request, response) => {
+  for (const [name, value] of Object.entries(headers)) response.setHeader(name, value);
+  if (!['GET','HEAD'].includes(request.method)) {
+    response.writeHead(405, {Allow:'GET, HEAD'});
+    response.end();
+    return;
+  }
   try {
-    let path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    let path = new URL(request.url, 'http://localhost').pathname;
+    if (path === '/privacy') {
+      response.writeHead(301, {Location:'/privacy/'});
+      response.end();
+      return;
+    }
     if (path.endsWith('/')) path += 'index.html';
-    const file = resolve(root, '.' + path);
-    if (!file.startsWith(resolve(root) + sep) || !types[extname(file)]) throw Error();
-    const content = await readFile(file);
-    response.writeHead(200, {'Content-Type':types[extname(file)]});
-    response.end(content);
+    if (!publicFiles.has(path)) throw Error();
+    const content = await readFile(new URL('.' + path, import.meta.url));
+    response.writeHead(200, {'Content-Type':types[extname(path)], 'Content-Length':content.length});
+    response.end(request.method === 'HEAD' ? undefined : content);
   } catch {
-    response.writeHead(404);
-    response.end('Page not found');
+    response.writeHead(404, {'Content-Type':'text/html; charset=utf-8'});
+    response.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | SetOne</title><link rel="stylesheet" href="/style.css"><main class="policy"><h1>Page not found.</h1><a href="/">Return to SetOne</a></main></html>');
   }
 });
 server.on('error', error => { console.error(error.message); process.exitCode = 1; });

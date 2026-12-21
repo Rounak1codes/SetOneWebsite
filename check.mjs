@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {fileURLToPath} from 'node:url';
+
+const child = spawn(process.execPath, [fileURLToPath(new URL('preview.mjs', import.meta.url)), '0'], {
+  stdio: ['ignore','pipe','inherit'], windowsHide:true
+});
+try {
+  const [message] = await once(child.stdout, 'data', {signal:AbortSignal.timeout(10000)});
+  const base = new URL(String(message).trim().split(' ').at(-1));
+  const pages = new Map();
+  const listing = 'https://play.google.com/store/apps/details?id=com.setone.performance';
+  for (const path of ['/', '/privacy/']) {
+    const response = await fetch(new URL(path, base));
+    assert.equal(response.status, 200);
+    const csp = response.headers.get('content-security-policy') ?? '';
+    for (const directive of ["script-src 'self'", "connect-src 'none'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(csp.split('; ').includes(directive));
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    const html = await response.text();
+    pages.set(path, html);
+    assert.doesNotMatch(html, /\s(?:style|on\w+)=|<style\b|<script\b(?![^>]*\bsrc=)/i);
+    const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), m => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const [, raw] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      const url = new URL(raw, new URL(path, base));
+      if (url.origin !== base.origin) {
+        assert.equal(url.protocol, 'https:');
+        if (path === '/') assert.equal(url.href, listing);
+        continue;
+      }
+      const target = await fetch(url);
+      assert.equal(target.status, 200, raw);
+      if (url.hash) assert.ok((await target.text()).includes('id="' + url.hash.slice(1) + '"'), raw);
+    }
+  }
+  for (const path of ['assets/newsreader.ttf','assets/public.ttf']) {
+    const head = await fetch(new URL(path,base), {method:'HEAD'});
+    assert.equal(head.headers.get('content-type'),'font/ttf');
+    assert.ok(Number(head.headers.get('content-length')) > 0);
+  }
+  for (const path of ['not-a-page','README.md','check.mjs']) assert.equal((await fetch(new URL(path,base))).status,404);
+  assert.equal((await fetch(base,{method:'POST'})).status,405);
+  console.log('PASS: pages, internal links, fragments, local assets, privacy route, response headers and preview HTTP behavior.');
+  if (process.argv.includes('--launch')) {
+    const blockers = [];
+    if (pages.get('/privacy/').includes('[CONTACT EMAIL]')) blockers.push('Privacy contact is still a placeholder.');
+    if (!pages.get('/').includes('href="' + listing + '"')) blockers.push('Verified Google Play listing link has not been added.');
+    if (blockers.length) {console.error(blockers.join('\n')); process.exitCode = 1;}
+    else console.log('Launch content checks passed. Verify the public listing and production host separately.');
+  }
+} finally {
+  child.kill();
+}
