@@ -2,7 +2,7 @@ const book = document.querySelector('.book');
 const model = document.querySelector('.model');
 const turn = document.querySelector('#turn');
 const leaves = [...document.querySelectorAll('[data-leaf]')];
-const chapters = [...document.querySelectorAll('[data-chapter]')];
+
 const caption = document.querySelector('.object-caption > span:nth-child(2)');
 const status = document.querySelector('#announcement');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,9 +16,9 @@ function show(index) {
   for (const leaf of leaves) {
     leaf.dataset.depth = (Number(leaf.dataset.leaf) - index + leaves.length) % leaves.length;
   }
-  chapters.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+
   caption.textContent = names[index] + ' / Sample day';
-  status.textContent = names[index] + ' is the front layer. ' + chapters[index].closest('article').querySelector('p').textContent;
+  status.textContent = names[index] + ' is the front layer.';
 }
 
 function view(yaw, pitch) {
@@ -31,11 +31,6 @@ function resetView() {
   turn.setAttribute('aria-pressed', 'false');
   view(-19, 32);
 }
-
-chapters.forEach((button, index) => button.addEventListener('click', () => {
-  show(index);
-  if (model.getBoundingClientRect().bottom < 80) model.scrollIntoView({block: 'center'});
-}));
 
 const next = document.createElement('button');
 next.textContent = 'Next layer →';
