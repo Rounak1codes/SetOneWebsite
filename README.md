@@ -1,15 +1,59 @@
-# SetOne Showcase
+# SetOne Website
 
-Open index.html directly or run `node preview.mjs` in this folder and visit http://127.0.0.1:4173/. The preview binds only to this computer. An optional port argument changes the address. Stop with Ctrl+C.
+**Your day, well set.** The showcase site and interactive field guide for **SetOne** — an offline-first meal, schedule, and study planner coming to Android on Google Play.
 
-The page uses semantic HTML, CSS perspective and local JavaScript. No package install, build step, CDN or app checkout is needed. Try the sample photo, choose the servings eaten and confirm to add the meal to Today. On Study & Focus, a recall rating changes the next review date. Swipe the phone, drag it with a mouse, or choose Meal Snap, Today or Study & Focus below it. The illustrated meal uses a generated sample photo and predetermined estimates. Demo data stays in memory, and Reset demo clears it. Without JavaScript, the three phone screens still switch, and the snap, servings and rating controls are hidden. Scroll the field guide to compare a class extension, a planned or logged meal and the review dates for four study ratings. Its chapter links and radio controls work without JavaScript in browsers supporting CSS :has(). Reduced motion switches phone screens immediately.
+![SetOne website hero featuring the 3D interactive phone demo](screenshots/hero.webp)
 
-The three illustrative screens use fictional planner entries and labels from the app’s Today, Nutrition and Study & Focus components. The privacy page reproduces site/privacy/index.md from the app project. Keep it in sync with the source, including the your-choices-and-rights anchor. Replace the existing [CONTACT EMAIL] placeholders in the source and refresh this copy before publication. Public Sans and Newsreader license files accompany the fonts in assets. The originals folder keeps the source TTF fonts and JPEG photo behind the smaller WOFF2 and WebP versions the site uses. Do not publish it.
+## About
 
-## Release checks
+This repository hosts the public landing page for SetOne. Built with semantic HTML, 3D CSS perspective, local fonts, and lightweight vanilla JavaScript, it requires no package install, build step, CDN, or app checkout.
 
-Run `node check.mjs` to check the local site. Run `node check.mjs --launch` before announcing app availability. The release check also checks for the privacy contact and the exact Google Play listing URL. It does not contact Google. After the listing is publicly accessible, confirm the app and developer in Play Console and replace the pre-release text and action in the Android release section with the verified listing link.
+Visitors can explore how SetOne brings meals, tasks, and spaced study reviews together on one timeline — directly inside a swipeable phone demo and an interactive field guide.
 
-The public site consists of index.html, 404.html, privacy/index.html, style.css, phone.css, no-script.css, scene.js and assets/. 404.html uses links from the site root so it works at any missing address. Host the site at the root of its domain. The preview server listens on loopback and serves only its public file list. Keep development scripts and repository metadata outside the public document root.
+## What's Inside
 
-_headers contains the HTTP response policies used by the preview. On a host that supports this file, include it in the published root. Otherwise set its headers using the host's configuration. Verify the headers on the actual HTTPS domain, including privacy and error responses. Check the certificate, HTTP-to-HTTPS redirect, mobile layout, real-device assistive technology, and store availability before announcing release.
+- **Interactive 3D phone demo:** Try the *Meal Snap* sample photo flow (choose servings and confirm to log into *Today*), swipe or drag across *Meal Snap*, *Today*, and *Study & Focus*, or reset the in-memory sample data.
+- **Interactive field guide:** Extend a fixed class to watch flexible tasks reflow around a pinned block, toggle a sample meal between planned and logged totals, and compare four spaced-review intervals (*Again*, *Hard*, *Good*, *Easy*).
+- **Progressive enhancement & accessibility:** Core screen switching, field guide chapter links, and interactive radio controls work without JavaScript in browsers supporting CSS `:has()`. Respects `prefers-reduced-motion`, switching phone screens immediately.
+- **Zero-dependency static build:** Fast local `Newsreader` and `Public Sans` WOFF2 fonts, WebP imagery, a matching `404.html`, strict `_headers` security policies, and an Android release FAQ and privacy policy page.
+
+<details>
+<summary>Full-page preview</summary>
+
+![Full-page view of the SetOne website](screenshots/full-page.webp)
+
+</details>
+
+## Run Locally
+
+Open `index.html` directly, or start the loopback preview server:
+
+```sh
+node preview.mjs
+```
+
+Visit `http://127.0.0.1:4173/` (pass an optional port argument to change it, and stop with `Ctrl+C`). The preview binds only to this computer and serves strictly its public file list.
+
+## Release Checks
+
+Run local link, asset, header, and HTTP checks:
+
+```sh
+node check.mjs
+```
+
+Run launch-readiness checks before announcing app availability:
+
+```sh
+node check.mjs --launch
+```
+
+The launch check also verifies that the privacy contact placeholder (`[CONTACT EMAIL]`) has been replaced and that the exact Google Play listing URL is present (without contacting Google). After the listing is publicly accessible, confirm the app and developer in Play Console and replace the pre-release text and action in the Android release section with the verified listing link.
+
+## Notes & Publishing
+
+- **Public site root:** `index.html`, `404.html`, `privacy/index.html`, `style.css`, `phone.css`, `no-script.css`, `scene.js`, and `assets/`. `404.html` uses root-relative links so it works at any missing address; host the site at the root of its domain.
+- **Keep out of the public root:** Development scripts, repository metadata, `originals/` (source TTF fonts and JPEG photo behind the optimized WOFF2/WebP assets), and `screenshots/` (README previews only).
+- **Security headers:** `_headers` contains the HTTP response policies used by the preview server. Include it in the published root on hosts that support it, or replicate those headers in host configuration. Verify them on the live HTTPS domain (including privacy and 404 responses), along with the certificate, HTTP-to-HTTPS redirect, mobile layout, real-device assistive technology, and store availability before launch.
+- **Demo data & privacy copy:** The three phone screens use fictional planner entries and predetermined estimates (`sample-lunch.webp` is a generated sample photo), matching labels from the app's *Today*, *Nutrition*, and *Study & Focus* components. `privacy/index.html` reproduces `site/privacy/index.md` from the app project — keep it in sync (including the `your-choices-and-rights` anchor) and replace the `[CONTACT EMAIL]` placeholders in the source before publishing.
+- **Licenses:** Public Sans and Newsreader license files accompany the font files inside `assets/`.
