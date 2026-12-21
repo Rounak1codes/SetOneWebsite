@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131211"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Explore the SetOne meal and schedule planner through an interactive three-dimensional field guide."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><noscript><link rel="stylesheet" href="no-script.css"></noscript></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a href="#field">Field guide</a><a class="release-nav" href="#android">Android release</a></nav></header><main id="main"><section class="hero" aria-labelledby="intro"><div class="lead"><p class="eyebrow"><i></i> MEAL &amp; SCHEDULE PLANNER</p><h1 id="intro">Your day,<br><em>well set.</em></h1><p class="deck">Meals, tasks and study, together on one timeline. Plan around the commitments that already shape your day.</p><a class="cta" href="#demo">Try the phone demo <span>↓</span></a></div><section class="demo" id="demo" aria-label="Interactive SetOne phone demo">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131211"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Plan meals, tasks and study on one timeline. See how the SetOne planner works with an interactive phone demo. Android release planned."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><noscript><link rel="stylesheet" href="no-script.css"></noscript></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a href="#field">Field guide</a><a class="release-nav" href="#android">Android release</a></nav></header><main id="main"><section class="hero" aria-labelledby="intro"><div class="lead"><p class="eyebrow"><i></i> MEAL &amp; SCHEDULE PLANNER</p><h1 id="intro">Your day,<br><em>well set.</em></h1><p class="deck">Meals, tasks and study, together on one timeline. Plan around the commitments that already shape your day.</p><a class="cta" href="#demo">Try the phone demo <span>↓</span></a></div><section class="demo" id="demo" aria-label="Interactive SetOne phone demo">
   <div class="phone-stage">
     <div class="handset">
       <div class="glass-face">
@@ -8,21 +8,21 @@
             <div class="app-eyeline">SETONE <span>/ FOOD</span></div>
             <h2 id="snap-title">Meal Snap</h2>
             <div id="capture-view">
-              <div class="viewfinder"><img src="assets/sample-lunch.jpg" alt="Sample lunch bowl with rice and golden lentil dal" width="640" height="640" draggable="false"><i aria-hidden="true"></i><span>Sample photo</span></div>
+              <div class="viewfinder"><img src="assets/sample-lunch.webp" alt="Sample lunch bowl with rice and golden lentil dal" width="640" height="640" draggable="false"><i aria-hidden="true"></i><span>Sample photo</span></div>
               <p class="food-title">Rice &amp; dal</p>
               <button class="phone-action" id="capture">Try sample snap <span aria-hidden="true">→</span></button>
               <p class="offline-demo">Photo → review portions → confirm and log.</p>
             </div>
             <div id="estimate-view" hidden>
               <p class="phone-kicker" id="estimate-title" tabindex="-1">Review estimate</p>
-              <div class="estimate-item"><img src="assets/sample-lunch.jpg" alt="" width="50" height="50"><b>Rice &amp; dal</b></div>
+              <div class="estimate-item"><img src="assets/sample-lunch.webp" alt="" width="50" height="50"><b>Rice &amp; dal</b></div>
               <div class="meal-values"><span>Rice <b id="rice-weight">160 g</b></span><span>Dal <b id="dal-weight">180 g</b></span></div>
               <fieldset class="phone-choices" id="portions"><legend>Servings eaten</legend><div class="choices"><label><input type="radio" name="servings" value="0.75" autocomplete="off"><span>0.75×</span></label><label><input type="radio" name="servings" value="1" checked autocomplete="off"><span>1×</span></label><label><input type="radio" name="servings" value="1.25" autocomplete="off"><span>1.25×</span></label><label><input type="radio" name="servings" value="1.5" autocomplete="off"><span>1.5×</span></label></div></fieldset>
               <p class="estimate-total"><b id="meal-kcal">480</b> kcal <small>estimated</small></p>
               <button class="phone-action" id="confirm-meal">Confirm and log</button>
             </div>
             <div id="logged-view" hidden>
-              <img class="logged-photo" src="assets/sample-lunch.jpg" width="88" height="88" alt="">
+              <img class="logged-photo" src="assets/sample-lunch.webp" width="88" height="88" alt="">
               <p class="food-title">Meal logged</p><p id="saved-summary"></p>
               <button class="phone-action" id="open-today">View Today →</button>
               <button class="phone-link" id="restart">Reset demo</button>

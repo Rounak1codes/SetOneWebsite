@@ -35,9 +35,9 @@ try {
       if (url.hash) assert.ok((await target.text()).includes('id="' + url.hash.slice(1) + '"'), raw);
     }
   }
-  for (const path of ['assets/newsreader.ttf','assets/public.ttf']) {
+  for (const path of ['assets/newsreader.woff2','assets/public.woff2']) {
     const head = await fetch(new URL(path,base), {method:'HEAD'});
-    assert.equal(head.headers.get('content-type'),'font/ttf');
+    assert.equal(head.headers.get('content-type'),'font/woff2');
     assert.ok(Number(head.headers.get('content-length')) > 0);
   }
   for (const path of ['not-a-page','README.md','check.mjs']) assert.equal((await fetch(new URL(path,base))).status,404);
