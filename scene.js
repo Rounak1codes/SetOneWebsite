@@ -15,8 +15,11 @@ const reveal = (target, {distance = 18, duration = .62, delay = 0} = {}) => {
 
 if (!reducedMotion.matches) {
   reveal('.lead > *', {distance:12, delay:stagger(.06)});
-  reveal('.demo', {distance:18, delay:.11});
-  inView('.spread .workbench, .field-intro, .release', element => {
+  reveal('.handset', {distance:18, delay:.14});
+  if (matchMedia('(min-width: 751px)').matches) {
+    reveal('.stage-note', {distance:14, delay:stagger(.07, {startDelay:.19})});
+  }
+  inView('.spread .workbench, .field-intro, .features-copy, .notes dl, .release', element => {
     reveal(element);
   }, {amount:.2});
 }

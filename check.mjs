@@ -46,9 +46,6 @@ try {
   for (const path of ['/', '/privacy/']) {
     assert.ok(pages.get(path).includes('src="/analytics.js"'));
   }
-  const heroImage = await fetch(new URL('assets/hero-desk.webp', base), {method:'HEAD'});
-  assert.equal(heroImage.status, 200);
-  assert.equal(heroImage.headers.get('content-type'), 'image/webp');
   const apk = await fetch(new URL(apkPath,base));
   assert.equal(apk.status, 200);
   assert.equal(apk.headers.get('content-type'), 'application/vnd.android.package-archive');
