@@ -3,11 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 
 const publicFiles = new Set([
-  '/index.html', '/privacy/index.html', '/style.css', '/no-script.css', '/scene.js',
-  '/assets/newsreader.ttf', '/assets/public.ttf', '/assets/setone.png',
+  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/no-script.css', '/scene.js',
+  '/assets/newsreader.ttf', '/assets/public.ttf', '/assets/setone.png', '/assets/sample-lunch.jpg',
   '/assets/Newsreader-LICENSE.txt', '/assets/PublicSans-LICENSE.txt',
 ]);
-const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.ttf':'font/ttf', '.png':'image/png', '.txt':'text/plain'};
+const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.ttf':'font/ttf', '.jpg':'image/jpeg', '.png':'image/png', '.txt':'text/plain'};
 const headerFile = await readFile(new URL('./_headers', import.meta.url), 'utf8');
 const headers = {};
 for (const line of headerFile.trim().split(/\r?\n/).slice(1)) {

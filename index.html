@@ -1,4 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131211"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Explore the SetOne meal and schedule planner through an interactive three-dimensional field guide."><link rel="stylesheet" href="style.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><noscript><link rel="stylesheet" href="no-script.css"></noscript></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a href="#field">Field guide</a><a class="release-nav" href="#android">Android release</a></nav></header><main id="main"><section class="hero" aria-labelledby="intro"><div class="lead"><p class="eyebrow"><i></i> MEAL &amp; SCHEDULE PLANNER</p><h1 id="intro">Your day,<br><em>well set.</em></h1><p class="deck">Meals, tasks and study, together on one timeline. Plan around the commitments that already shape your day.</p><a class="cta" href="#field">Explore the planner <span>↓</span></a></div><div class="exhibit"><div class="board"><div class="grid"></div><div class="model" aria-hidden="true"><div class="book"><div class="shadow"></div><div class="leaf leaf2" data-leaf="2"><div class="edge"></div><div class="paper"><div class="label">STUDY NOTES <span>SETONE</span></div><div class="screen"><small>YOUR SUBJECTS</small><strong>Study &amp; Focus</strong><div class="timer"><small>FOCUS</small><b>25:00</b></div><em>Review queue</em><div class="next"><small>BIOLOGY · REVIEW DUE</small><b>Cell division</b></div><div class="chips">Finish review</div></div><div class="tab">STUDY</div></div></div><div class="leaf leaf1" data-leaf="1"><div class="edge"></div><div class="paper"><div class="label">MEAL LOG <span>SETONE</span></div><div class="screen"><small>MEAL PLANNER</small><strong>Nutrition</strong><div class="energy"><small>Daily energy</small><b>480 <small>kcal</small></b></div><em>Macros</em><div class="macro">Protein<b>20 g</b><i class="fill-45"></i></div><div class="macro">Carbs<b>64 g</b><i class="fill-70"></i></div><div class="macro">Fat<b>16 g</b><i class="fill-38"></i></div><div class="chips">Log meal <span>Eat Again</span></div></div><div class="tab">MEALS</div></div></div><div class="leaf leaf0" data-leaf="0"><div class="edge"></div><div class="paper"><div class="label">DAILY AGENDA <span>SETONE</span></div><div class="screen"><small>MONDAY, OCTOBER 12</small><strong>Hello</strong><div class="week"><span>M<b>12</b></span><span>T<b>13</b></span><span>W<b>14</b></span><span>T<b>15</b></span><span>F<b>16</b></span><span>S<b>17</b></span><span>S<b>18</b></span></div><div class="next"><small>UP NEXT · 09:00</small><b>Design studio</b></div><em>Timeline</em><div class="entry"><small>09:00</small><span>Design studio</span><i class="yellow"></i></div><div class="entry"><small>12:30</small><span>Lunch break</span><i class="orange"></i></div><div class="entry"><small>14:00</small><span>Study review</span><i class="green"></i></div></div><div class="tab">TODAY</div></div></div><div class="rings"><b></b><b></b><b></b></div></div></div></div><div class="object-caption"><span class="cross">+</span><span>Interactive planner <b>/</b> Sample day</span><button id="turn" hidden aria-pressed="false">Rotate view <span>↻</span></button></div></div></section><div id="field" class="field">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131211"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Explore the SetOne meal and schedule planner through an interactive three-dimensional field guide."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><noscript><link rel="stylesheet" href="no-script.css"></noscript></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a href="#field">Field guide</a><a class="release-nav" href="#android">Android release</a></nav></header><main id="main"><section class="hero" aria-labelledby="intro"><div class="lead"><p class="eyebrow"><i></i> MEAL &amp; SCHEDULE PLANNER</p><h1 id="intro">Your day,<br><em>well set.</em></h1><p class="deck">Meals, tasks and study, together on one timeline. Plan around the commitments that already shape your day.</p><a class="cta" href="#demo">Try the phone demo <span>↓</span></a></div><section class="demo" id="demo" aria-label="Interactive SetOne phone demo">
+  <div class="phone-stage">
+    <div class="handset">
+      <div class="glass-face">
+        <div class="phone-bar" aria-hidden="true"><span>12:30</span><i></i><span>▰</span></div>
+        <div class="phone-pages" aria-label="Sample app screens">
+          <section class="phone-page" id="snap-demo" aria-labelledby="snap-title">
+            <div class="app-eyeline">SETONE <span>/ FOOD</span></div>
+            <h2 id="snap-title">Meal Snap</h2>
+            <div id="capture-view">
+              <div class="viewfinder"><img src="assets/sample-lunch.jpg" alt="Sample lunch bowl with rice and golden lentil dal" width="640" height="640"><i aria-hidden="true"></i><span>Sample photo</span></div>
+              <p class="food-title">Rice &amp; dal</p>
+              <button class="phone-action" id="capture">Try sample snap <span aria-hidden="true">→</span></button>
+              <p class="offline-demo">Photo → review portions → confirm and log.</p>
+            </div>
+            <div id="estimate-view" hidden>
+              <p class="phone-kicker">Review estimate</p>
+              <div class="estimate-item"><img src="assets/sample-lunch.jpg" alt="" width="50" height="50"><b>Rice &amp; dal</b></div>
+              <div class="meal-values"><span>Rice <b id="rice-weight">160 g</b></span><span>Dal <b id="dal-weight">180 g</b></span></div>
+              <label class="portion-control">Servings <select id="portion"><option value="0.5">½ serving</option><option selected value="1">1 serving</option><option value="2">2 servings</option></select></label>
+              <p class="estimate-total"><b id="meal-kcal">480</b> kcal <small>estimated</small></p>
+              <button class="phone-action" id="confirm-meal">Confirm and log</button>
+            </div>
+            <div id="logged-view" hidden>
+              <img class="logged-photo" src="assets/sample-lunch.jpg" width="88" height="88" alt="">
+              <p class="food-title">Meal logged</p><p id="saved-summary"></p>
+              <button class="phone-action" id="open-today">View Today →</button>
+              <button class="phone-link" id="restart">Reset demo</button>
+            </div>
+          </section>
+          <section class="phone-page" id="today-demo" aria-labelledby="today-title">
+            <div class="app-eyeline">SETONE <span>/ PLANNER</span></div><h2 id="today-title">Today</h2>
+            <p class="phone-kicker">Monday, October 12</p><div class="sample-energy"><small>Logged energy</small><b id="day-energy">0 kcal</b></div>
+            <ol class="day-list"><li><time>09:00</time>Design studio</li><li><time>12:30</time><span id="lunch-entry">Lunch break</span></li><li><time>14:00</time>Study review</li></ol>
+            <a class="phone-link" href="#today">Explore scheduling ↓</a>
+          </section>
+          <section class="phone-page" id="study-demo" aria-labelledby="study-demo-title">
+            <div class="app-eyeline">SETONE <span>/ STUDY</span></div><h2 id="study-demo-title">Study &amp; Focus</h2>
+            <p class="phone-kicker">Biology · October 12</p><div class="topic-sample"><small>Review topic</small><b>Cell division</b></div>
+            <label class="portion-control">Rate topic <select id="sample-rating"><option value="1">Again</option><option value="3">Hard</option><option selected value="7">Good</option><option value="21">Easy</option></select></label>
+            <p class="phone-review" id="next-review">Next review in 7 days.</p>
+            <a class="phone-link" href="#study">Explore study reviews ↓</a>
+          </section>
+        </div>
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <nav class="phone-nav" aria-label="Choose a demo screen"><a href="#snap-demo" aria-current="true">Meal Snap</a><a href="#today-demo">Today</a><a href="#study-demo">Study &amp; Focus</a></nav>
+  <p class="demo-note">Swipe or choose a screen · Sample data only</p>
+</section></section><div id="field" class="field">
   <nav class="contents" aria-label="Field guide chapters"><span>Field guide</span><a href="#today">Today</a><a href="#nutrition">Nutrition</a><a href="#study">Study &amp; Focus</a></nav>
   <section class="spread day-spread" id="today" aria-labelledby="day-title">
     <div class="story"><p class="eyebrow"><i></i>09:00 &nbsp;/&nbsp; TODAY</p><h2 id="day-title">Make room<br>around class.</h2>
