@@ -7,6 +7,11 @@
       "permanent": true,
       "destination": "/privacy/",
       "source": "/privacy"
+    },
+    {
+      "source": "/downloads/SetOne-v21.apk",
+      "destination": "/downloads/SetOne-v22.apk",
+      "permanent": false
     }
   ],
   "headers": [
@@ -36,7 +41,7 @@
       ]
     },
     {
-      "source": "/downloads/SetOne-v21.apk",
+      "source": "/downloads/SetOne-v22.apk",
       "headers": [
         {
           "key": "Content-Type",
@@ -44,7 +49,7 @@
         },
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"SetOne-v21.apk\""
+          "value": "attachment; filename=\"SetOne-v22.apk\""
         }
       ]
     }

@@ -7,7 +7,7 @@ const root = new URL('./public/', import.meta.url);
 const publicFiles = new Set([
   '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/no-script.css', '/landing.css', '/scene.js', '/analytics.js',
   ...(await readdir(new URL('assets/', root))).map(name => '/assets/' + name),
-  '/downloads/SetOne-v21.apk',
+  '/downloads/SetOne-v22.apk',
 ]);
 const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.txt':'text/plain', '.apk':'application/vnd.android.package-archive'};
 const notFound = await readFile(new URL('404.html', root));
@@ -33,7 +33,7 @@ const server = http.createServer(async (request, response) => {
     }
     if (path.endsWith('/')) path += 'index.html';
     if (!publicFiles.has(path)) throw Error();
-    if (extname(path) === '.apk') response.setHeader('Content-Disposition', 'attachment; filename="SetOne-v21.apk"');
+    if (extname(path) === '.apk') response.setHeader('Content-Disposition', 'attachment; filename="SetOne-v22.apk"');
     const content = await readFile(new URL('.' + path, root));
     response.writeHead(200, {'Content-Type':types[extname(path)], 'Content-Length':content.length});
     response.end(request.method === 'HEAD' ? undefined : content);

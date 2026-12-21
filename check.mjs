@@ -11,7 +11,7 @@ try {
   const [message] = await once(child.stdout, 'data', {signal:AbortSignal.timeout(10000)});
   const base = new URL(String(message).trim().split(' ').at(-1));
   const pages = new Map();
-  const apkPath = '/downloads/SetOne-v21.apk';
+  const apkPath = '/downloads/SetOne-v22.apk';
   for (const [path, status] of [['/',200], ['/privacy/',200], ['/privacy/not-a-page',404]]) {
     const response = await fetch(new URL(path, base));
     assert.equal(response.status, status);
@@ -49,10 +49,10 @@ try {
   const apk = await fetch(new URL(apkPath,base));
   assert.equal(apk.status, 200);
   assert.equal(apk.headers.get('content-type'), 'application/vnd.android.package-archive');
-  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v21.apk"');
+  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v22.apk"');
   const hash = createHash('sha256');
   for await (const chunk of apk.body) hash.update(chunk);
-  assert.equal(hash.digest('hex'), '82127c45e8efb272857948d0a37b815b22230b799d32b06522ed8c7284a8e73a');
+  assert.equal(hash.digest('hex'), 'e2d34f8bda3b7eb43b26e41bae7422f4a3ccdbe416a6381465f6194037e3bfc8');
   console.log('PASS: pages, internal links, fragments, local assets, privacy route, 404 page, response headers and preview HTTP behavior.');
   console.log('PASS: Android APK link, download headers and SHA-256.');
   if (process.argv.includes('--launch')) {
