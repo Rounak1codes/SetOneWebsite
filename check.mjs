@@ -11,9 +11,9 @@ try {
   const base = new URL(String(message).trim().split(' ').at(-1));
   const pages = new Map();
   const listing = 'https://play.google.com/store/apps/details?id=com.setone.performance';
-  for (const path of ['/', '/privacy/']) {
+  for (const [path, status] of [['/',200], ['/privacy/',200], ['/privacy/not-a-page',404]]) {
     const response = await fetch(new URL(path, base));
-    assert.equal(response.status, 200);
+    assert.equal(response.status, status);
     const csp = response.headers.get('content-security-policy') ?? '';
     for (const directive of ["script-src 'self'", "connect-src 'none'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(csp.split('; ').includes(directive));
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
@@ -31,7 +31,7 @@ try {
         continue;
       }
       const target = await fetch(url);
-      assert.equal(target.status, 200, raw);
+      assert.equal(target.status, url.pathname === path ? status : 200, raw);
       if (url.hash) assert.ok((await target.text()).includes('id="' + url.hash.slice(1) + '"'), raw);
     }
   }
@@ -42,7 +42,7 @@ try {
   }
   for (const path of ['not-a-page','README.md','check.mjs']) assert.equal((await fetch(new URL(path,base))).status,404);
   assert.equal((await fetch(base,{method:'POST'})).status,405);
-  console.log('PASS: pages, internal links, fragments, local assets, privacy route, response headers and preview HTTP behavior.');
+  console.log('PASS: pages, internal links, fragments, local assets, privacy route, 404 page, response headers and preview HTTP behavior.');
   if (process.argv.includes('--launch')) {
     const blockers = [];
     if (pages.get('/privacy/').includes('[CONTACT EMAIL]')) blockers.push('Privacy contact is still a placeholder.');

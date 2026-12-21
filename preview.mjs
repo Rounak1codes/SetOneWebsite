@@ -8,6 +8,7 @@ const publicFiles = new Set([
   '/assets/Newsreader-LICENSE.txt', '/assets/PublicSans-LICENSE.txt',
 ]);
 const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.txt':'text/plain'};
+const notFound = await readFile(new URL('./404.html', import.meta.url));
 const headerFile = await readFile(new URL('./_headers', import.meta.url), 'utf8');
 const headers = {};
 for (const line of headerFile.trim().split(/\r?\n/).slice(1)) {
@@ -34,8 +35,8 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(200, {'Content-Type':types[extname(path)], 'Content-Length':content.length});
     response.end(request.method === 'HEAD' ? undefined : content);
   } catch {
-    response.writeHead(404, {'Content-Type':'text/html; charset=utf-8'});
-    response.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | SetOne</title><link rel="stylesheet" href="/style.css"><main class="policy"><h1>Page not found.</h1><a href="/">Return to SetOne</a></main></html>');
+    response.writeHead(404, {'Content-Type':types['.html'], 'Content-Length':notFound.length});
+    response.end(request.method === 'HEAD' ? undefined : notFound);
   }
 });
 server.on('error', error => { console.error(error.message); process.exitCode = 1; });
