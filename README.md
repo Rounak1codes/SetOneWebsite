@@ -12,7 +12,8 @@ Visitors can explore real Android screens with labeled demo data, then try the i
 
 ## What's Inside
 
-- **Android screenshot gallery:** Swipe or choose a screen to browse Meal Snap, Today, Schedule, Nutrition, Activities, Water, and Coach. The website adds example timeline entries and totals over the captures.
+- **Meal Snap demo:** Scan the sample photo, adjust the serving, and confirm to see the result in Today and Nutrition. The demo runs in the browser and has an Android screenshot view.
+- **Android screenshot gallery:** Swipe or choose a screen to browse Today, Schedule, Nutrition, Activities, Water, and Coach with example timeline entries and totals.
 - **Interactive field guide:** Extend a fixed class to watch flexible tasks reflow around a pinned block, toggle a sample meal between planned and logged totals, and compare four spaced-review intervals (*Again*, *Hard*, *Good*, *Easy*).
 - **Progressive enhancement & accessibility:** Core screen switching, field guide chapter links, and interactive radio controls work without JavaScript in browsers supporting CSS `:has()`. Respects `prefers-reduced-motion`, switching phone screens immediately.
 - **Static output:** Local `Newsreader` and `Public Sans` WOFF2 fonts, WebP imagery, the Android APK, a matching `404.html`, and security headers.

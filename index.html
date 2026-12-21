@@ -3,7 +3,7 @@
       <p class="deck">Plan around class, log meals from photos, and know what to review next.</p>
       <div class="hero-actions">
         <a class="cta" href="/downloads/SetOne-v22.apk" download>Download for Android <span aria-hidden="true">↓</span></a>
-        <a class="demo-link" href="#demo">Explore the app <span aria-hidden="true">↗</span></a>
+        <a class="demo-link" href="#demo">Try Meal Snap <span aria-hidden="true">↗</span></a>
       </div>
       <p class="release-meta">Android 7.0+ <span aria-hidden="true">·</span> APK · 47 MB</p></div><section class="demo" id="demo" aria-label="SetOne Android gallery">
   <div class="phone-stage">
@@ -30,15 +30,68 @@
       <div class="glass-face">
         <div class="phone-pages" role="group" aria-label="SetOne app screens with example data">
           <div class="phone-page snap-screen" id="snap-demo">
-            <img src="assets/app-meal-snap.webp" width="720" height="1372" alt="Meal Snap on Android with options to find food, take a photo, choose a photo, or look up a barcode." draggable="false" fetchpriority="high">
-            <div class="snap-heading" aria-hidden="true">Add meal</div>
-            <div class="snap-meal">Rice &amp; dal</div>
+            <div class="snap-reference" id="snap-reference">
+              <img src="assets/app-meal-snap.webp" width="720" height="1372" alt="Meal Snap on Android with options to find food, take a photo, choose a photo, or look up a barcode." draggable="false">
+              <div class="snap-heading" aria-hidden="true">Add meal</div>
+              <div class="snap-meal">Rice &amp; dal</div>
+              <button type="button" class="snap-button snap-primary snap-back-demo" id="snap-back-demo" hidden>Try the scan demo</button>
+            </div>
+            <div class="snap-demo-panel" id="snap-interactive" hidden>
+              <div class="snap-grip" aria-hidden="true"></div>
+              <header class="snap-demo-header">
+                <h2>Meal Snap</h2>
+                <button type="button" class="snap-button snap-secondary" id="snap-app-screen">App screen</button>
+              </header>
+              <div class="snap-demo-body" id="snap-capture">
+                <div class="snap-preview" id="snap-viewfinder">
+                  <img src="assets/sample-lunch.webp" width="640" height="640" alt="Sample lunch of rice and lentil dal" draggable="false" fetchpriority="high">
+                  <span>Sample photo</span>
+                </div>
+                <h3>Rice &amp; dal</h3>
+                <button type="button" class="snap-button snap-primary" id="snap-scan">Scan sample meal <span aria-hidden="true">→</span></button>
+                <p class="snap-detail">Try the flow with a sample photo.</p>
+              </div>
+              <div class="snap-demo-body" id="snap-estimate" hidden>
+                <h3 id="snap-estimate-title" tabindex="-1">Review estimate</h3>
+                <div class="snap-card">
+                  <strong>Rice &amp; dal</strong>
+                  <div class="snap-items"><span>Rice <b id="snap-rice">160 g</b></span><span>Dal <b id="snap-dal">180 g</b></span></div>
+                </div>
+                <fieldset class="snap-portions">
+                  <legend>Servings eaten</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="snap-portions" value="0.75"><span>0.75×</span></label>
+                    <label><input type="radio" name="snap-portions" value="1" checked><span>1×</span></label>
+                    <label><input type="radio" name="snap-portions" value="1.25"><span>1.25×</span></label>
+                    <label><input type="radio" name="snap-portions" value="1.5"><span>1.5×</span></label>
+                  </div>
+                </fieldset>
+                <div class="snap-card snap-totals">
+                  <p><strong id="snap-kcal">480</strong> kcal <small>estimated</small></p>
+                  <dl>
+                    <div><dt>Protein</dt><dd id="snap-protein">18 g</dd></div>
+                    <div><dt>Carbs</dt><dd id="snap-carbs">64 g</dd></div>
+                    <div><dt>Fat</dt><dd id="snap-fat">17 g</dd></div>
+                  </dl>
+                </div>
+                <button type="button" class="snap-button snap-primary" id="snap-confirm">Confirm and log</button>
+              </div>
+              <div class="snap-demo-body" id="snap-logged" hidden>
+                <div class="snap-card snap-result">
+                  <h3>Meal logged</h3>
+                  <p id="snap-saved">Rice &amp; dal added to Today.</p>
+                </div>
+                <button type="button" class="snap-button snap-primary" id="snap-open-today">View Today <span aria-hidden="true">→</span></button>
+                <button type="button" class="snap-button snap-secondary" id="snap-reset">Reset demo</button>
+              </div>
+              <div class="snap-home" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="phone-page today-screen" id="today-demo">
             <img src="assets/app-today.webp" width="720" height="1600" alt="The SetOne Today screen with a timeline and a Coach workout suggestion." draggable="false">
             <div class="preview-timeline">
               <div class="preview-block preview-class"><time>09:00</time><span><strong>Design studio</strong><small>Fixed class</small></span></div>
-              <div class="preview-block preview-meal"><time>12:30</time><span><strong>Rice &amp; dal</strong><small>Lunch</small></span></div>
+              <div class="preview-block preview-meal"><time>12:30</time><span><strong>Rice &amp; dal</strong><small id="snap-timeline-status">Lunch · planned</small></span></div>
               <div class="preview-block preview-review"><time>14:00</time><span><strong>Cell division</strong><small>Study review</small></span></div>
             </div>
           </div>
@@ -52,11 +105,11 @@
           </div>
           <div class="phone-page nutrition-screen" id="nutrition-demo">
             <img src="assets/app-nutrition.webp" width="720" height="1600" alt="SetOne Nutrition with daily energy, macros, and a meal log." draggable="false">
-            <div class="nutrition-energy"><strong>840 <small>kcal</small></strong><span>2 meals logged</span></div>
-            <span class="macro-value protein-value" aria-label="Protein: 42 grams">42 g</span>
-            <span class="macro-value carb-value" aria-label="Carbohydrates: 96 grams">96 g</span>
-            <span class="macro-value fat-value" aria-label="Fat: 32 grams">32 g</span>
-            <div class="nutrition-meal"><strong>Rice &amp; dal</strong><small>12:30 · 480 kcal</small></div>
+            <div class="nutrition-energy"><strong><span id="demo-energy">360</span> <small>kcal</small></strong><span id="demo-meal-count">1 meal logged</span></div>
+            <span class="macro-value protein-value" id="demo-protein" aria-label="Protein: 24 grams">24 g</span>
+            <span class="macro-value carb-value" id="demo-carbs" aria-label="Carbohydrates: 32 grams">32 g</span>
+            <span class="macro-value fat-value" id="demo-fat" aria-label="Fat: 15 grams">15 g</span>
+            <div class="nutrition-meal"><strong id="demo-meal-name">Plain dosa</strong><small id="demo-meal-detail">08:00 · 360 kcal</small></div>
           </div>
           <div class="phone-page activities-screen" id="activities-demo">
             <img src="assets/app-activities.webp" width="720" height="1600" alt="SetOne Activities and Cardio with saved distance and options for walking, jogging, running, and hiking." draggable="false">
@@ -81,7 +134,8 @@
     <a href="#water-demo">Water</a>
     <a href="#coach-demo">Coach</a>
   </nav>
-  <p class="demo-note">Real Android screens with demo data. Swipe or choose a screen.</p>
+  <p class="demo-note">Try a sample scan or browse real Android screens with demo data.</p>
+  <p class="sr" id="snap-announcement" role="status"></p>
 </section></section><div id="field" class="field">
     <div class="field-intro">
     <h2>See a day come together.</h2>

@@ -35,6 +35,7 @@ function selectScreen(index) {
 }
 function markScreen() {
   const index = currentScreen();
+  screens[0].inert = index !== 0;
   links.forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current','true');
     else link.removeAttribute('aria-current');
@@ -70,3 +71,103 @@ function endDrag(event) {
 }
 window.addEventListener('pointerup',endDrag);
 window.addEventListener('pointercancel',endDrag);
+
+/* The sample scan runs entirely in this page. */
+const byId = id => document.getElementById(id);
+const demoPanel = byId('snap-interactive');
+const reference = byId('snap-reference');
+const scan = byId('snap-scan');
+const viewfinder = byId('snap-viewfinder');
+const confirmMeal = byId('snap-confirm');
+const backDemo = byId('snap-back-demo');
+const portions = document.querySelector('.snap-portions');
+const steps = ['snap-capture', 'snap-estimate', 'snap-logged'];
+const sample = {rice:160, dal:180, kcal:480, protein:18, carbs:64, fat:17};
+const breakfast = {kcal:360, protein:24, carbs:32, fat:15};
+const nutrients = ['protein', 'carbs', 'fat'];
+const nutrientLabels = {protein:'Protein', carbs:'Carbohydrates', fat:'Fat'};
+
+function announce(message) {
+  byId('snap-announcement').textContent = message;
+}
+
+function showStep(step, focusId) {
+  for (const id of steps) byId(id).hidden = id !== step;
+  if (!demoPanel.hidden && currentScreen() === 0) {
+    reveal(byId(step), {distance:6, duration:.32});
+    byId(focusId).focus({preventScroll:true});
+  }
+}
+
+function estimate() {
+  const servings = Number(portions.querySelector('input:checked').value);
+  const values = Object.fromEntries(Object.entries(sample).map(([key, value]) => [key, value * servings]));
+  byId('snap-kcal').textContent = values.kcal;
+  for (const key of ['rice', 'dal', ...nutrients]) byId('snap-' + key).textContent = values[key] + ' g';
+  return values;
+}
+
+function setLoggedMeal(meal) {
+  byId('snap-timeline-status').textContent = meal ? meal.kcal + ' kcal · Logged' : 'Lunch · planned';
+  byId('demo-energy').textContent = breakfast.kcal + (meal?.kcal ?? 0);
+  byId('demo-meal-count').textContent = meal ? '2 meals logged' : '1 meal logged';
+  for (const key of nutrients) {
+    const value = breakfast[key] + (meal?.[key] ?? 0);
+    const field = byId('demo-' + key);
+    field.textContent = value + ' g';
+    field.setAttribute('aria-label', nutrientLabels[key] + ': ' + value + ' grams');
+  }
+  byId('demo-meal-name').textContent = meal ? 'Rice & dal' : 'Plain dosa';
+  byId('demo-meal-detail').textContent = meal ? '12:30 · ' + meal.kcal + ' kcal' : '08:00 · 360 kcal';
+}
+
+scan.addEventListener('click', () => {
+  function finishScan() {
+    viewfinder.classList.remove('is-scanning');
+    scan.disabled = false;
+    showStep('snap-estimate', 'snap-estimate-title');
+    announce('Sample estimate ready. Adjust the servings and confirm to log.');
+  }
+  if (reducedMotion.matches) {
+    finishScan();
+    return;
+  }
+  scan.disabled = true;
+  viewfinder.classList.add('is-scanning');
+  setTimeout(finishScan, 600);
+});
+
+portions.addEventListener('change', () => announce(estimate().kcal + ' kcal estimated.'));
+confirmMeal.addEventListener('click', () => {
+  const meal = estimate();
+  setLoggedMeal(meal);
+  const summary = 'Rice & dal · ' + meal.kcal + ' kcal added to Today.';
+  byId('snap-saved').textContent = summary;
+  showStep('snap-logged', 'snap-open-today');
+  announce(summary);
+});
+byId('snap-open-today').addEventListener('click', () => {
+  const today = links.find(link => link.hash === '#today-demo');
+  today.focus({preventScroll:true});
+  selectScreen(links.indexOf(today));
+});
+byId('snap-reset').addEventListener('click', () => {
+  portions.querySelector('[value="1"]').checked = true;
+  estimate();
+  setLoggedMeal(null);
+  showStep('snap-capture', 'snap-scan');
+  announce('Sample meal reset.');
+});
+byId('snap-app-screen').addEventListener('click', () => {
+  demoPanel.hidden = true;
+  reference.hidden = false;
+  backDemo.focus({preventScroll:true});
+});
+backDemo.addEventListener('click', () => {
+  reference.hidden = true;
+  demoPanel.hidden = false;
+  byId('snap-app-screen').focus({preventScroll:true});
+});
+reference.hidden = true;
+demoPanel.hidden = false;
+backDemo.hidden = false;
