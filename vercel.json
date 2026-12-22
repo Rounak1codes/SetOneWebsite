@@ -1,0 +1,91 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "permanent": true,
+      "destination": "/privacy/",
+      "source": "/privacy"
+    },
+    {
+      "source": "/downloads/SetOne-v21.apk",
+      "destination": "/downloads/SetOne-v27.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/SetOne-v22.apk",
+      "destination": "/downloads/SetOne-v27.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/SetOne-v23.apk",
+      "destination": "/downloads/SetOne-v27.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/SetOne-v26.apk",
+      "destination": "/downloads/SetOne-v27.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/SetOne-v25.apk",
+      "destination": "/downloads/SetOne-v27.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/SetOne-v24.apk",
+      "destination": "/downloads/SetOne-v27.apk",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/downloads/latest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        }
+      ]
+    },
+    {
+      "source": "/downloads/SetOne-v27.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"SetOne-v27.apk\""
+        }
+      ]
+    }
+  ]
+}

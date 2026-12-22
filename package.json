@@ -1,0 +1,18 @@
+{
+  "name": "setone-website",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node build.mjs && node check.mjs",
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node preview.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@vercel/analytics": "2.0.1",
+    "framer-motion": "12.43.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

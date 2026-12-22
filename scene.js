@@ -1,17 +1,41 @@
-const byId = id => document.getElementById(id);
+import {animate, inView, stagger} from 'framer-motion/dom';
+
 const track = document.querySelector('.phone-pages');
 const screens = [...track.children];
 const links = [...document.querySelectorAll('.phone-nav a')];
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const announce = message => { byId('announcement').textContent = message; };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const ease = [.22, 1, .36, 1];
+const reveal = (target, {distance = 18, duration = .62, delay = 0} = {}) => {
+  if (reducedMotion.matches) return;
+  animate(target, {opacity:[.55, 1], transform:[`translateY(${distance}px)`, 'translateY(0px)']}, {duration, delay, ease});
+};
+
+if (!reducedMotion.matches) {
+  reveal('.lead > *', {distance:12, delay:stagger(.06)});
+  reveal('.handset', {distance:18, delay:.14});
+  if (matchMedia('(min-width: 751px)').matches) {
+    reveal('.stage-note', {distance:14, delay:stagger(.07, {startDelay:.19})});
+  }
+  inView('.spread .workbench, .field-intro, .features-copy, .notes dl, .release', element => {
+    reveal(element);
+  }, {amount:.2});
+}
+
+document.querySelectorAll('.spread fieldset').forEach(fieldset => {
+  fieldset.addEventListener('change', () => {
+    reveal(fieldset.closest('.spread').querySelector('figcaption'), {distance:5, duration:.3});
+  });
+});
 
 /* Screens: nav links, touch swipes, and mouse drags all move the same scroll track. */
 const currentScreen = () => Math.round(track.scrollLeft / track.clientWidth);
 function selectScreen(index) {
-  track.scrollTo({left: index * track.clientWidth, behavior: motion.matches ? 'instant' : 'smooth'});
+  track.scrollTo({left: index * track.clientWidth, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
 }
 function markScreen() {
   const index = currentScreen();
+  screens[0].inert = index !== 0;
   links.forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current','true');
     else link.removeAttribute('aria-current');
@@ -48,76 +72,97 @@ function endDrag(event) {
 window.addEventListener('pointerup',endDrag);
 window.addEventListener('pointercancel',endDrag);
 
-/* Meal Snap: photo, estimate, servings, confirm, Today. Nothing is stored. */
-const views = ['capture-view','estimate-view','logged-view'];
-const viewfinder = document.querySelector('.viewfinder');
-const servings = byId('portions');
-const checked = group => group.querySelector('input:checked');
-function showMealView(id, focusId) {
-  const active = document.activeElement;
-  const keepFocus = active !== document.body && !byId('snap-demo').contains(active);
-  views.forEach(name => { byId(name).hidden = name !== id; });
-  if (!keepFocus) byId(focusId).focus({preventScroll:true});
+/* The sample scan runs entirely in this page. */
+const byId = id => document.getElementById(id);
+const demoPanel = byId('snap-interactive');
+const reference = byId('snap-reference');
+const scan = byId('snap-scan');
+const viewfinder = byId('snap-viewfinder');
+const confirmMeal = byId('snap-confirm');
+const backDemo = byId('snap-back-demo');
+const portions = document.querySelector('.snap-portions');
+const steps = ['snap-capture', 'snap-estimate', 'snap-logged'];
+const sample = {rice:160, dal:180, kcal:480, protein:18, carbs:64, fat:17};
+const dailyTotals = {kcal:740, protein:49, carbs:90, fat:20};
+const nutrients = ['protein', 'carbs', 'fat'];
+
+function announce(message) {
+  byId('snap-announcement').textContent = message;
 }
-function updateEstimate() {
-  const amount = Number(checked(servings).value);
-  byId('rice-weight').textContent = 160 * amount + ' g';
-  byId('dal-weight').textContent = 180 * amount + ' g';
-  byId('meal-kcal').textContent = 480 * amount;
+
+function showStep(step, focusId) {
+  for (const id of steps) byId(id).hidden = id !== step;
+  if (!demoPanel.hidden && currentScreen() === 0) {
+    reveal(byId(step), {distance:6, duration:.32});
+    byId(focusId).focus({preventScroll:true});
+  }
 }
-servings.addEventListener('change', () => {
-  updateEstimate();
-  announce(byId('meal-kcal').textContent + ' kcal estimated.');
-});
-function showEstimate() {
-  viewfinder.classList.remove('snapping');
-  showMealView('estimate-view','estimate-title');
-  announce('Sample estimate ready. Adjust the servings and confirm to log.');
+
+function estimate() {
+  const servings = Number(portions.querySelector('input:checked').value);
+  const values = Object.fromEntries(Object.entries(sample).map(([key, value]) => [key, value * servings]));
+  byId('snap-kcal').textContent = values.kcal;
+  for (const key of ['rice', 'dal', ...nutrients]) byId('snap-' + key).textContent = values[key] + ' g';
+  return values;
 }
-byId('capture').addEventListener('click', () => {
-  if (viewfinder.classList.contains('snapping')) return;
-  if (motion.matches) { showEstimate(); return; }
-  viewfinder.classList.add('snapping');
-  setTimeout(showEstimate, 750);
-});
-byId('confirm-meal').addEventListener('click', () => {
-  const energy = byId('meal-kcal').textContent + ' kcal';
-  byId('day-energy').textContent = energy;
-  byId('day-meals').textContent = '1 meal logged';
-  byId('lunch-entry').textContent = 'Rice & dal';
-  byId('lunch-row').classList.add('is-logged');
-  byId('saved-summary').textContent = 'Rice & dal · ' + energy + ' added to Today.';
-  showMealView('logged-view','open-today');
-  announce(byId('saved-summary').textContent);
-});
-byId('open-today').addEventListener('click', () => {
-  const heading = byId('today-title');
-  heading.tabIndex = -1;
-  heading.focus({preventScroll:true});
-  selectScreen(1);
+
+function setLoggedMeal(meal) {
+  const summary = byId('snap-demo-summary');
+  summary.hidden = !meal;
+  summary.textContent = meal
+    ? 'Demo update · Rice & dal logged · ' + (dailyTotals.kcal + meal.kcal) + ' kcal today · ' +
+      (dailyTotals.protein + meal.protein) + ' g protein · ' + (dailyTotals.carbs + meal.carbs) +
+      ' g carbs · ' + (dailyTotals.fat + meal.fat) + ' g fat'
+    : '';
+}
+
+scan.addEventListener('click', () => {
+  function finishScan() {
+    viewfinder.classList.remove('is-scanning');
+    scan.disabled = false;
+    showStep('snap-estimate', 'snap-estimate-title');
+    announce('Sample estimate ready. Adjust the servings and confirm to log.');
+  }
+  if (reducedMotion.matches) {
+    finishScan();
+    return;
+  }
+  scan.disabled = true;
+  viewfinder.classList.add('is-scanning');
+  setTimeout(finishScan, 600);
 });
 
-/* Study & Focus: the rating sets the next review date. */
-const recall = byId('recall');
-function updateReview() {
-  const {value, dataset} = checked(recall);
-  byId('next-review').textContent = 'Next review in ' + value + (value === '1' ? ' day' : ' days');
-  byId('next-date').textContent = dataset.date;
-}
-recall.addEventListener('change', () => {
-  updateReview();
-  announce(byId('next-review').textContent + ', ' + byId('next-date').textContent + '.');
+portions.addEventListener('change', () => announce(estimate().kcal + ' kcal estimated.'));
+confirmMeal.addEventListener('click', () => {
+  const meal = estimate();
+  setLoggedMeal(meal);
+  const summary = 'Rice & dal · ' + meal.kcal + ' kcal added to Today.';
+  byId('snap-saved').textContent = summary;
+  showStep('snap-logged', 'snap-open-today');
+  announce(summary);
 });
-
-byId('restart').addEventListener('click', () => {
-  servings.querySelector('[value="1"]').checked = true;
-  recall.querySelector('[value="7"]').checked = true;
-  updateEstimate();
-  updateReview();
-  byId('day-energy').textContent = '0 kcal';
-  byId('day-meals').textContent = 'No meals logged for this date.';
-  byId('lunch-entry').textContent = 'Lunch break';
-  byId('lunch-row').classList.remove('is-logged');
-  showMealView('capture-view','capture');
-  announce('Sample day reset.');
+byId('snap-open-today').addEventListener('click', () => {
+  const today = links.find(link => link.hash === '#today-demo');
+  today.focus({preventScroll:true});
+  selectScreen(links.indexOf(today));
 });
+byId('snap-reset').addEventListener('click', () => {
+  portions.querySelector('[value="1"]').checked = true;
+  estimate();
+  setLoggedMeal(null);
+  showStep('snap-capture', 'snap-scan');
+  announce('Sample meal reset.');
+});
+byId('snap-app-screen').addEventListener('click', () => {
+  demoPanel.hidden = true;
+  reference.hidden = false;
+  backDemo.focus({preventScroll:true});
+});
+backDemo.addEventListener('click', () => {
+  reference.hidden = true;
+  demoPanel.hidden = false;
+  byId('snap-app-screen').focus({preventScroll:true});
+});
+reference.hidden = true;
+demoPanel.hidden = false;
+backDemo.hidden = false;
