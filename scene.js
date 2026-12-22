@@ -83,9 +83,8 @@ const backDemo = byId('snap-back-demo');
 const portions = document.querySelector('.snap-portions');
 const steps = ['snap-capture', 'snap-estimate', 'snap-logged'];
 const sample = {rice:160, dal:180, kcal:480, protein:18, carbs:64, fat:17};
-const breakfast = {kcal:360, protein:24, carbs:32, fat:15};
+const dailyTotals = {kcal:740, protein:49, carbs:90, fat:20};
 const nutrients = ['protein', 'carbs', 'fat'];
-const nutrientLabels = {protein:'Protein', carbs:'Carbohydrates', fat:'Fat'};
 
 function announce(message) {
   byId('snap-announcement').textContent = message;
@@ -108,17 +107,13 @@ function estimate() {
 }
 
 function setLoggedMeal(meal) {
-  byId('snap-timeline-status').textContent = meal ? meal.kcal + ' kcal · Logged' : 'Lunch · planned';
-  byId('demo-energy').textContent = breakfast.kcal + (meal?.kcal ?? 0);
-  byId('demo-meal-count').textContent = meal ? '2 meals logged' : '1 meal logged';
-  for (const key of nutrients) {
-    const value = breakfast[key] + (meal?.[key] ?? 0);
-    const field = byId('demo-' + key);
-    field.textContent = value + ' g';
-    field.setAttribute('aria-label', nutrientLabels[key] + ': ' + value + ' grams');
-  }
-  byId('demo-meal-name').textContent = meal ? 'Rice & dal' : 'Plain dosa';
-  byId('demo-meal-detail').textContent = meal ? '12:30 · ' + meal.kcal + ' kcal' : '08:00 · 360 kcal';
+  const summary = byId('snap-demo-summary');
+  summary.hidden = !meal;
+  summary.textContent = meal
+    ? 'Demo update · Rice & dal logged · ' + (dailyTotals.kcal + meal.kcal) + ' kcal today · ' +
+      (dailyTotals.protein + meal.protein) + ' g protein · ' + (dailyTotals.carbs + meal.carbs) +
+      ' g carbs · ' + (dailyTotals.fat + meal.fat) + ' g fat'
+    : '';
 }
 
 scan.addEventListener('click', () => {
