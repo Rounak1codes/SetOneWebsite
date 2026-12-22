@@ -188,7 +188,7 @@
 #snap-demo-summary { font-weight: 700; }
 .activity-distance {
   position: absolute;
-  inset: 17.65% 46% auto 8.4%;
+  inset: 15.65% 46% auto 8.4%;
   min-height: 5%;
   display: flex;
   align-items: baseline;
