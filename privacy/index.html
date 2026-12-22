@@ -22,7 +22,7 @@
 <p>Android may include the planner database in your own Google device backup. Your API keys are excluded from backups.</p>
 <h2 id="your-account">Your account</h2>
 <ul>
-<li><strong>Account details.</strong> Your email address, or your Google account's email and name if you sign in with Google. Passwords are handled by our authentication provider, Supabase, and we never see them.</li>
+<li><strong>Account details.</strong> Your email address, or your Google account's email and name if you sign in with Google. Passwords are handled by our authentication provider, Supabase. When you create an account or set a new password, the app sends a short prefix of the password hash to <a href="https://haveibeenpwned.com/Passwords">Have I Been Pwned</a> and checks the returned matches on your device. The app does not send the password, full hash or email address to that service.</li>
 <li><strong>Cloud sync (on while you're signed in).</strong> A copy of your planner: tasks, events, timetable, study topics and reviews, meals, meal plans, recipe ingredients, planned costs, saved meals, nutrition targets, water, sleep, routines, workouts, lifts and weigh-ins. It doesn't include GPS routes, your profile or your API keys.</li>
 <li><strong>Usage counter.</strong> The number of online requests your account makes each hour, used to prevent abuse.</li>
 </ul>

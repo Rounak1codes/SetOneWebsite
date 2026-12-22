@@ -10,22 +10,27 @@
     },
     {
       "source": "/downloads/SetOne-v21.apk",
-      "destination": "/downloads/SetOne-v25.apk",
+      "destination": "/downloads/SetOne-v26.apk",
       "permanent": false
     },
     {
       "source": "/downloads/SetOne-v22.apk",
-      "destination": "/downloads/SetOne-v25.apk",
+      "destination": "/downloads/SetOne-v26.apk",
       "permanent": false
     },
     {
       "source": "/downloads/SetOne-v23.apk",
-      "destination": "/downloads/SetOne-v25.apk",
+      "destination": "/downloads/SetOne-v26.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/SetOne-v25.apk",
+      "destination": "/downloads/SetOne-v26.apk",
       "permanent": false
     },
     {
       "source": "/downloads/SetOne-v24.apk",
-      "destination": "/downloads/SetOne-v25.apk",
+      "destination": "/downloads/SetOne-v26.apk",
       "permanent": false
     }
   ],
@@ -65,7 +70,7 @@
       ]
     },
     {
-      "source": "/downloads/SetOne-v25.apk",
+      "source": "/downloads/SetOne-v26.apk",
       "headers": [
         {
           "key": "Content-Type",
@@ -73,7 +78,7 @@
         },
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"SetOne-v25.apk\""
+          "value": "attachment; filename=\"SetOne-v26.apk\""
         }
       ]
     }
