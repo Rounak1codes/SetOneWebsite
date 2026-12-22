@@ -7,9 +7,10 @@ const root = new URL('./public/', import.meta.url);
 const publicFiles = new Set([
   '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/landing.css', '/scene.js', '/analytics.js',
   ...(await readdir(new URL('assets/', root))).map(name => '/assets/' + name),
-  '/downloads/SetOne-v23.apk',
+  '/downloads/SetOne-v24.apk',
+  '/downloads/latest.json',
 ]);
-const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.txt':'text/plain', '.apk':'application/vnd.android.package-archive'};
+const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.txt':'text/plain', '.apk':'application/vnd.android.package-archive', '.json':'application/json'};
 const notFound = await readFile(new URL('404.html', root));
 const headerFile = await readFile(new URL('./_headers', import.meta.url), 'utf8');
 const headers = {};
@@ -33,7 +34,8 @@ const server = http.createServer(async (request, response) => {
     }
     if (path.endsWith('/')) path += 'index.html';
     if (!publicFiles.has(path)) throw Error();
-    if (extname(path) === '.apk') response.setHeader('Content-Disposition', 'attachment; filename="SetOne-v23.apk"');
+    if (extname(path) === '.apk') response.setHeader('Content-Disposition', 'attachment; filename="SetOne-v24.apk"');
+    if (path === '/downloads/latest.json') response.setHeader('Cache-Control', 'no-store');
     const content = await readFile(new URL('.' + path, root));
     response.writeHead(200, {'Content-Type':types[extname(path)], 'Content-Length':content.length});
     response.end(request.method === 'HEAD' ? undefined : content);

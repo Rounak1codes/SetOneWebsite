@@ -11,7 +11,7 @@ try {
   const [message] = await once(child.stdout, 'data', {signal:AbortSignal.timeout(10000)});
   const base = new URL(String(message).trim().split(' ').at(-1));
   const pages = new Map();
-  const apkPath = '/downloads/SetOne-v23.apk';
+  const apkPath = '/downloads/SetOne-v24.apk';
   for (const [path, status] of [['/',200], ['/privacy/',200], ['/privacy/not-a-page',404]]) {
     const response = await fetch(new URL(path, base));
     assert.equal(response.status, status);
@@ -43,16 +43,23 @@ try {
   for (const path of ['not-a-page','README.md','check.mjs']) assert.equal((await fetch(new URL(path,base))).status,404);
   assert.equal((await fetch(base,{method:'POST'})).status,405);
   assert.ok(pages.get('/').includes('href="' + apkPath + '" download'));
+  const manifest = await fetch(new URL('/downloads/latest.json', base));
+  assert.equal(manifest.status, 200);
+  assert.match(manifest.headers.get('content-type') ?? '', /^application\/json/);
+  assert.equal(manifest.headers.get('cache-control'), 'no-store');
+  const {versionCode} = await manifest.json();
+  assert.ok(Number.isInteger(versionCode) && versionCode > 0);
+  assert.equal(`/downloads/SetOne-v${versionCode}.apk`, apkPath);
   for (const path of ['/', '/privacy/']) {
     assert.ok(pages.get(path).includes('src="/analytics.js"'));
   }
   const apk = await fetch(new URL(apkPath,base));
   assert.equal(apk.status, 200);
   assert.equal(apk.headers.get('content-type'), 'application/vnd.android.package-archive');
-  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v23.apk"');
+  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v24.apk"');
   const hash = createHash('sha256');
   for await (const chunk of apk.body) hash.update(chunk);
-  assert.equal(hash.digest('hex'), '861a170e12b490d8181b32a3e3f8bfb2a0403a5201daf925dcd5bfcb61f22fbf');
+  assert.equal(hash.digest('hex'), '9af3d5cb4945eba90f80a278a115bb7a9ad9c33739d132d6f1c7f259922058ba');
   console.log('PASS: pages, internal links, fragments, local assets, privacy route, 404 page, response headers and preview HTTP behavior.');
   console.log('PASS: Android APK link, download headers and SHA-256.');
   if (process.argv.includes('--launch')) {
