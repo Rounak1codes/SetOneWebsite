@@ -5,12 +5,12 @@ import {extname} from 'node:path';
 const root = new URL('./public/', import.meta.url);
 
 const publicFiles = new Set([
-  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/landing.css', '/scene.js', '/analytics.js',
+  '/index.html', '/privacy/index.html', '/style.css', '/phone.css', '/landing.css', '/world.css', '/scene.js', '/world.js', '/analytics.js',
   ...(await readdir(new URL('assets/', root))).map(name => '/assets/' + name),
   '/downloads/SetOne-v27.apk',
   '/downloads/latest.json',
 ]);
-const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.txt':'text/plain', '.apk':'application/vnd.android.package-archive', '.json':'application/json'};
+const types = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.txt':'text/plain', '.apk':'application/vnd.android.package-archive', '.json':'application/json'};
 const notFound = await readFile(new URL('404.html', root));
 const headerFile = await readFile(new URL('./_headers', import.meta.url), 'utf8');
 const headers = {};

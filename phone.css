@@ -1,4 +1,4 @@
-/* Real Android captures share a horizontal scroll track inside the handset. */
+/* The working Meal Snap demo. Both screens sit in one handset, and scene.js shows one at a time. */
 .demo { min-width: 0; text-align: center; scroll-margin-top: 8px; }
 .phone-stage {
   position: relative;
@@ -8,10 +8,10 @@
 }
 .handset {
   position: relative;
-  width: min(100%, 276px);
+  width: min(100%, 236px);
   padding: 3px;
   border: 1px solid #58564b;
-  border-radius: 32px;
+  border-radius: 28px;
   background: #302f2a;
   box-shadow: 0 18px 38px #3c352732, 0 3px 5px #302a2429;
 }
@@ -19,72 +19,26 @@
   content: "";
   position: absolute;
   right: -4px;
-  top: 100px;
+  top: 86px;
   width: 3px;
-  height: 41px;
+  height: 35px;
   border-radius: 3px;
   background: #57544c;
 }
-.glass-face { overflow: hidden; border-radius: 27px; background: #131211; }
-.phone-pages {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  cursor: grab;
-  user-select: none;
-}
-.phone-pages::-webkit-scrollbar { display: none; }
-.phone-pages.dragging { scroll-snap-type: none; cursor: grabbing; }
+.glass-face { overflow: hidden; border-radius: 24px; background: #131211; }
 .phone-page {
   position: relative;
-  flex: 0 0 100%;
-  min-width: 0;
   aspect-ratio: 9 / 20;
+  overflow: hidden;
   container-type: inline-size;
   color: #f3f0e8;
   text-align: left;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
+.phone-page:focus { outline: none; }
+.phone-page:focus-visible { outline: 2px solid var(--yellow); outline-offset: -3px; border-radius: 24px; }
 .phone-page img { display: block; width: 100%; height: auto; }
 
 .snap-screen { background: #201f1a; }
-.snap-reference > img { position: absolute; top: 14.25%; }
-.snap-heading {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 14.25%;
-  display: flex;
-  align-items: end;
-  padding: 0 5% 7%;
-  border-bottom: 1px solid #47443b;
-  font: italic 500 6.5cqw/1 News, Georgia, serif;
-}
-.snap-heading::before {
-  content: '';
-  position: absolute;
-  top: 38%;
-  left: 44%;
-  width: 12%;
-  height: 2px;
-  border-radius: 999px;
-  background: #7a7569;
-}
-.snap-meal {
-  position: absolute;
-  inset: 36.1% 14% auto 8%;
-  min-height: 3.6%;
-  display: grid;
-  align-items: center;
-  padding-inline: 1%;
-  color: #f3f0e8;
-  background: #27261f;
-  font-size: 4.3cqw;
-  font-weight: 700;
-}
-
 .snap-screen [hidden] { display: none; }
 .snap-demo-panel {
   display: flex;
@@ -102,24 +56,14 @@
   background: #b7ad9c;
 }
 .snap-home { width: 76px; margin-top: auto; }
-.snap-demo-header {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-  height: auto;
-  margin: 0;
-  padding: 6px 0;
-  border-bottom: 1px solid #534737;
-}
-.snap-demo-header h2, .snap-demo-body h3 {
-  margin: 0;
-  font: italic 500 clamp(20px, 10cqw, 27px)/1.1 News, Georgia, serif;
-}
+.snap-title, .snap-demo-body h4 { margin: 0; font: italic 500 25px/1.1 News, Georgia, serif; }
+.snap-title { padding: 9px 0 8px; border-bottom: 1px solid #534737; }
+.snap-demo-body h4:focus { outline: none; }
 .snap-demo-body { display: grid; align-content: start; gap: 10px; padding-block: 11px; }
-.snap-demo-body h3 { font-size: clamp(20px, 9cqw, 25px); }
+.snap-demo-body h4 { font-size: 22px; }
 .snap-preview {
   position: relative;
-  aspect-ratio: 1.18;
+  aspect-ratio: .86;
   overflow: hidden;
   border: 1px solid #62523d;
   border-radius: 14px;
@@ -132,7 +76,7 @@
   padding: 4px 7px;
   border-radius: 5px;
   background: #151412e8;
-  font-size: 10px;
+  font-size: 12px;
 }
 .snap-preview::after {
   content: '';
@@ -150,17 +94,14 @@
   border: 1px solid #5c5141;
   border-radius: 13px;
   font-weight: 700;
-  font-size: clamp(11px, 5cqw, 14px);
+  font-size: 14px;
 }
 .snap-button:focus-visible { outline-color: var(--yellow); outline-offset: 2px; }
 .snap-button:disabled { opacity: .72; cursor: progress; }
 .snap-primary { background: linear-gradient(110deg, #ffba79, var(--orange)); color: #201a13; border-color: #efa158; }
 .snap-primary span { margin-left: 6px; }
-.snap-secondary { background: #2b2822; color: var(--text); }
-.snap-demo-header .snap-secondary { min-width: 76px; padding-inline: 7px; font-size: 11px; }
-.snap-back-demo { position: absolute; right: 5%; bottom: 7%; left: 5%; }
 .snap-detail, .snap-card p { margin: 0; }
-.snap-detail { color: #c6bbab; font-size: 11px; }
+.snap-detail { color: #c6bbab; font-size: 12.5px; }
 .snap-card {
   padding: 9px 10px;
   border: 1px solid #54483a;
@@ -168,30 +109,44 @@
   background: #29251e;
   font-size: 13px;
 }
-.snap-items { display: grid; margin-top: 4px; gap: 3px; color: #dfd6c8; font-size: 11px; }
+.snap-items { display: grid; margin-top: 4px; gap: 3px; color: #dfd6c8; font-size: 12.5px; }
 .snap-items span { display: flex; justify-content: space-between; }
 .snap-portions { min-width: 0; padding: 0; margin: 0; border: 0; --ink: var(--orange); }
-.snap-portions legend { padding: 0; margin-bottom: 5px; color: #dfd6c8; font-size: 11px; }
+.snap-portions legend { padding: 0; margin-bottom: 5px; color: #dfd6c8; font-size: 12.5px; }
 .snap-portions .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
-.snap-portions .choices span { min-height: 48px; padding: 0; font-size: clamp(10px, 4.9cqw, 13px); }
+.snap-portions .choices span { min-height: 48px; padding: 0; font-size: 13px; }
 .snap-totals p strong { color: var(--orange); font-size: 21px; }
 .snap-totals p small { color: #c6bbab; margin-left: 2px; }
 .snap-totals dl { display: flex; justify-content: space-between; gap: 4px; margin: 4px 0 0; }
-.snap-totals dt, .snap-totals dd { font-size: 11px; }
+.snap-totals dt, .snap-totals dd { font-size: 12.5px; }
 .snap-totals dt { color: #dfd6c8; }
 .snap-totals dd { margin: 0; color: var(--text); font-weight: 700; }
-.snap-result { display: grid; gap: 7px; padding: 14px 10px; }
+.snap-done { justify-items: center; text-align: center; padding-top: 20px; }
+.snap-done > :is(.snap-card, .snap-button) { width: 100%; }
+.snap-tick { width: 64px; height: 64px; fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.snap-tick circle { fill: #7ee081; }
+.snap-tick path { stroke: #16321a; stroke-dasharray: 40; }
+.snap-done h4 { font-size: 27px; }
+.snap-done > .snap-detail { font-size: 14px; }
+.snap-day { display: grid; gap: 7px; margin: 8px 0 6px; padding: 13px 12px; text-align: left; }
+.snap-day strong { font-size: 27px; font-weight: 800; letter-spacing: -.02em; }
+.day-bar { display: flex; height: 7px; overflow: hidden; border-radius: 9px; background: #0d0c0b; }
+.day-bar i { background: #b0733b; }
+.day-bar i + i { background: var(--orange); }
 
-.cropped-screen { display: grid; align-items: center; background: #1c1b19; }
-.activity-distance { color: #f3f0e8; font-size: 8.2cqw; line-height: 1; font-weight: 700; }
-.activity-distance small { font-size: 4.3cqw; }
-#snap-demo-summary { font-weight: 700; }
-.activity-distance {
-  position: absolute;
-  inset: 15.65% 46% auto 8.4%;
-  min-height: 5%;
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  background: linear-gradient(90deg, #282b22, #24281f);
-}
+/* Today: the real screenshot with its nutrition numbers removed. These positions, in the
+   screenshot's own proportions, put live numbers exactly where the app shows them. */
+.today-screen { display: grid; align-items: center; background: #1c1b19; }
+.today-screen[hidden] { display: none; }
+.today-live { position: relative; }
+.today-live p { position: absolute; margin: 0; line-height: 1; white-space: nowrap; font-weight: 700; font-size: 4.65cqw; }
+.today-live b { font-weight: inherit; }
+.today-live .live-kcal { left: 8.4%; top: 28.75%; font-size: 7.5cqw; font-weight: 800; letter-spacing: -.02em; }
+.live-kcal span { margin-left: .8cqw; color: #a8a398; font-size: 3.85cqw; font-weight: 500; letter-spacing: 0; vertical-align: .22em; }
+.live-kcal i { font-style: normal; }
+.live-bar { position: absolute; left: 8.6%; top: 33.85%; width: 83%; height: .72%; overflow: hidden; border-radius: 9px; background: #0d0c0b; }
+.live-bar i { display: block; width: 29.6%; height: 100%; border-radius: inherit; background: var(--orange); }
+.live-protein { left: 8.4%; }
+.live-carbs { left: 36.8%; }
+.live-fat { left: 65.3%; }
+.today-live :is(.live-protein, .live-carbs, .live-fat) { top: 39.1%; }

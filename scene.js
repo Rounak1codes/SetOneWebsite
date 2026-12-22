@@ -1,8 +1,17 @@
-import {animate, inView, stagger} from 'framer-motion/dom';
+import {animate, inView, scroll, stagger} from 'framer-motion/dom';
 
-const track = document.querySelector('.phone-pages');
-const screens = [...track.children];
-const links = [...document.querySelectorAll('.phone-nav a')];
+/* The 3D scenes load after the page. Without WebGL 2 the drawn objects and still images stay. */
+const world = document.documentElement.classList;
+const probe = document.createElement('canvas').getContext('webgl2');
+if (probe && innerHeight >= 520) {
+  probe.getExtension('WEBGL_lose_context')?.loseContext();
+  world.add('world3d');
+  const script = document.createElement('script');
+  script.src = '/world.js';
+  script.onerror = () => world.remove('world3d');
+  document.head.append(script);
+}
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const ease = [.22, 1, .36, 1];
@@ -13,13 +22,32 @@ const reveal = (target, {distance = 18, duration = .62, delay = 0} = {}) => {
 
 if (!reducedMotion.matches) {
   reveal('.lead > *', {distance:12, delay:stagger(.06)});
-  reveal('.handset', {distance:18, delay:.14});
-  if (matchMedia('(min-width: 751px)').matches) {
-    reveal('.stage-note', {distance:14, delay:stagger(.07, {startDelay:.19})});
+  // Each group below the first screen waits lower down, then its parts settle in one after another.
+  const spring = {type:'spring', visualDuration:.55, bounce:.18};
+  for (const selector of ['.demo-copy', '.features-copy', '.notes dl', '.release > div:first-child', '.answers']) {
+    const group = document.querySelector(selector);
+    if (group.getBoundingClientRect().top < innerHeight) continue;
+    const parts = [...group.children].filter(part => !part.matches('.sr'));
+    for (const part of parts) {
+      part.style.opacity = 0;
+      part.style.transform = 'translateY(34px)';
+    }
+    inView(group, () => {
+      const delay = stagger(.07);
+      animate(parts, {opacity:[0, 1]}, {duration:.35, ease:'easeOut', delay});
+      animate(parts, {transform:['translateY(34px)', 'translateY(0px)']}, {...spring, delay});
+    }, {margin:'0px 0px -14% 0px'});
   }
-  inView('.spread .workbench, .field-intro, .features-copy, .notes dl, .release', element => {
-    reveal(element);
-  }, {amount:.2});
+  // The phone is tied to the scroll itself: it rises, grows and straightens as it arrives.
+  scroll(animate('.handset', {transform:['translateY(110px) scale(.86) rotate(7deg)', 'translateY(0px) scale(1) rotate(0deg)']}, {ease}),
+    {target:document.querySelector('.phone-stage'), offset:['start end', 'center center']});
+}
+
+/* The header takes the colour of the section passing under it. */
+const header = document.querySelector('header');
+for (const name of ['day', 'night']) {
+  new IntersectionObserver(([entry]) => header.classList.toggle('over-' + name, entry.isIntersecting),
+    {rootMargin:'-2px 0px -96% 0px'}).observe(document.querySelector('main > .' + name));
 }
 
 document.querySelectorAll('.spread fieldset').forEach(fieldset => {
@@ -28,74 +56,47 @@ document.querySelectorAll('.spread fieldset').forEach(fieldset => {
   });
 });
 
-/* Screens: nav links, touch swipes, and mouse drags all move the same scroll track. */
-const currentScreen = () => Math.round(track.scrollLeft / track.clientWidth);
-function selectScreen(index) {
-  track.scrollTo({left: index * track.clientWidth, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
-}
-function markScreen() {
-  const index = currentScreen();
-  screens[0].inert = index !== 0;
-  links.forEach((link, i) => {
-    if (i === index) link.setAttribute('aria-current','true');
-    else link.removeAttribute('aria-current');
-  });
-}
-links.forEach((link,index) => link.addEventListener('click', event => {
-  event.preventDefault();
-  selectScreen(index);
-}));
-track.addEventListener('scroll',markScreen,{passive:true});
-window.addEventListener('resize',markScreen);
-markScreen();
-
-let drag = null;
-let settle;
-track.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a,button,label')) return;
-  clearTimeout(settle);
-  drag = {x:event.clientX, left:track.scrollLeft, screen:currentScreen()};
-  track.classList.add('dragging');
-});
-window.addEventListener('pointermove', event => {
-  if (drag) track.scrollLeft = drag.left + drag.x - event.clientX;
-});
-function endDrag(event) {
-  if (!drag) return;
-  const moved = drag.x - event.clientX;
-  const step = event.type === 'pointerup' && Math.abs(moved) > 40 ? Math.sign(moved) : 0;
-  selectScreen(Math.max(0, Math.min(screens.length - 1, drag.screen + step)));
-  drag = null;
-  // Snapping stays off until the glide ends, otherwise the browser jumps straight to a screen.
-  settle = setTimeout(() => track.classList.remove('dragging'), 500);
-}
-window.addEventListener('pointerup',endDrag);
-window.addEventListener('pointercancel',endDrag);
-
 /* The sample scan runs entirely in this page. */
 const byId = id => document.getElementById(id);
-const demoPanel = byId('snap-interactive');
-const reference = byId('snap-reference');
 const scan = byId('snap-scan');
 const viewfinder = byId('snap-viewfinder');
-const confirmMeal = byId('snap-confirm');
-const backDemo = byId('snap-back-demo');
+const restart = byId('snap-reset');
 const portions = document.querySelector('.snap-portions');
-const steps = ['snap-capture', 'snap-estimate', 'snap-logged'];
+const steps = ['snap-capture', 'snap-estimate', 'snap-logged', 'today-demo'];
+const stepNames = [...document.querySelectorAll('.demo-steps li')];
 const sample = {rice:160, dal:180, kcal:480, protein:18, carbs:64, fat:17};
-const dailyTotals = {kcal:740, protein:49, carbs:90, fat:20};
+const dayBefore = {kcal:740, protein:49, carbs:90, fat:20};
+const DAY_GOAL = 2500;
 const nutrients = ['protein', 'carbs', 'fat'];
+const number = value => Math.round(value).toLocaleString('en-US');
+const share = kcal => kcal / DAY_GOAL * 100 + '%';
+let counting = null;
 
 function announce(message) {
   byId('snap-announcement').textContent = message;
 }
 
+/* Steps move like pages: forward steps arrive from the right, a restart from the left. */
 function showStep(step, focusId) {
+  const from = steps.findIndex(id => !byId(id).hidden);
+  const to = steps.indexOf(step);
   for (const id of steps) byId(id).hidden = id !== step;
-  if (!demoPanel.hidden && currentScreen() === 0) {
-    reveal(byId(step), {distance:6, duration:.32});
-    byId(focusId).focus({preventScroll:true});
+  byId('snap-demo').hidden = step === 'today-demo';
+  restart.hidden = to === 0;
+  stepNames.forEach((item, i) => {
+    item.classList.toggle('done', i < to);
+    if (i === to) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  if (!focusId) return;
+  if (!reducedMotion.matches) {
+    const parts = step === 'today-demo' ? [byId(step)] : [...byId(step).children];
+    const delay = stagger(.055);
+    animate(parts, {opacity:[0, 1]}, {duration:.22, delay});
+    animate(parts, {transform:['translateX(' + (to < from ? -46 : 46) + 'px)', 'translateX(0px)']},
+      {type:'spring', visualDuration:.42, bounce:.16, delay});
   }
+  byId(focusId).focus({preventScroll:true});
 }
 
 function estimate() {
@@ -106,14 +107,28 @@ function estimate() {
   return values;
 }
 
-function setLoggedMeal(meal) {
-  const summary = byId('snap-demo-summary');
-  summary.hidden = !meal;
-  summary.textContent = meal
-    ? 'Demo update · Rice & dal logged · ' + (dailyTotals.kcal + meal.kcal) + ' kcal today · ' +
-      (dailyTotals.protein + meal.protein) + ' g protein · ' + (dailyTotals.carbs + meal.carbs) +
-      ' g carbs · ' + (dailyTotals.fat + meal.fat) + ' g fat'
-    : '';
+/* Writes the Today screen. `part` runs from 0 (before the meal) to 1 (meal counted). */
+function showToday(meal, part = 1) {
+  const total = key => dayBefore[key] + (meal ? meal[key] * part : 0);
+  byId('today-kcal').textContent = number(total('kcal'));
+  byId('today-left').textContent = number(DAY_GOAL - total('kcal'));
+  byId('today-bar').style.width = share(total('kcal'));
+  for (const key of nutrients) {
+    // Whole numbers while counting; half grams only appear in the final value.
+    byId('today-' + key).textContent = part < 1 ? Math.round(total(key)) : total(key);
+  }
+}
+
+function openToday(meal) {
+  const kcal = dayBefore.kcal + meal.kcal;
+  showStep('today-demo', 'today-demo');
+  announce('Today now shows ' + number(kcal) + ' kcal, with ' + number(DAY_GOAL - kcal) + ' left.');
+  if (reducedMotion.matches) {
+    showToday(meal);
+    return;
+  }
+  showToday(meal, 0);
+  counting = animate(0, 1, {duration:1, delay:.45, ease, onUpdate:part => showToday(meal, part)});
 }
 
 scan.addEventListener('click', () => {
@@ -133,36 +148,102 @@ scan.addEventListener('click', () => {
 });
 
 portions.addEventListener('change', () => announce(estimate().kcal + ' kcal estimated.'));
-confirmMeal.addEventListener('click', () => {
+byId('snap-confirm').addEventListener('click', () => {
   const meal = estimate();
-  setLoggedMeal(meal);
-  const summary = 'Rice & dal · ' + meal.kcal + ' kcal added to Today.';
-  byId('snap-saved').textContent = summary;
+  const kcal = dayBefore.kcal + meal.kcal;
+  byId('snap-saved').textContent = 'Rice & dal · ' + meal.kcal + ' kcal';
+  byId('snap-day-kcal').textContent = number(kcal);
+  byId('snap-day-left').textContent = number(DAY_GOAL - kcal);
+  byId('snap-day-before').style.width = share(dayBefore.kcal);
+  byId('snap-day-added').style.width = share(meal.kcal);
   showStep('snap-logged', 'snap-open-today');
-  announce(summary);
+  if (!reducedMotion.matches) {
+    animate('.snap-tick path', {strokeDashoffset:[40, 0]}, {duration:.45, delay:.2, ease:'easeOut'});
+    animate('#snap-day-added', {width:['0%', share(meal.kcal)]}, {duration:.7, delay:.45, ease});
+  }
+  announce('Meal logged. ' + meal.kcal + ' kcal added to Today.');
 });
-byId('snap-open-today').addEventListener('click', () => {
-  const today = links.find(link => link.hash === '#today-demo');
-  today.focus({preventScroll:true});
-  selectScreen(links.indexOf(today));
-});
-byId('snap-reset').addEventListener('click', () => {
+byId('snap-open-today').addEventListener('click', () => openToday(estimate()));
+restart.addEventListener('click', () => {
+  counting?.stop();
   portions.querySelector('[value="1"]').checked = true;
   estimate();
-  setLoggedMeal(null);
+  showToday(null);
   showStep('snap-capture', 'snap-scan');
-  announce('Sample meal reset.');
+  announce('Demo restarted.');
 });
-byId('snap-app-screen').addEventListener('click', () => {
-  demoPanel.hidden = true;
-  reference.hidden = false;
-  backDemo.focus({preventScroll:true});
+
+/* Links to the demo open like a camera shutter instead of racing down the page: the dark circle
+   grows from the button, the page changes behind it, and the lunch photo lands in the phone. */
+const demo = byId('demo');
+const nextFrame = () => new Promise(requestAnimationFrame);
+const hold = event => event.preventDefault();
+let opening = false;
+
+async function openDemo(link) {
+  opening = true;
+  const button = link.getBoundingClientRect();
+  const x = button.left + button.width / 2;
+  const y = button.top + button.height / 2;
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const shutter = document.createElement('div');
+  shutter.className = 'shutter';
+  const photo = viewfinder.querySelector('img').cloneNode();
+  photo.className = 'shutter-photo';
+  photo.alt = '';
+  if (byId('snap-capture').hidden) restart.click();
+  photo.style.width = viewfinder.offsetWidth + 'px';
+  photo.style.height = viewfinder.offsetHeight + 'px';
+  const at = (left, top, scale) => `translate(${left}px, ${top}px) translate(-50%, -50%) scale(${scale})`;
+  const middle = at(innerWidth / 2, innerHeight / 2, 1.15);
+  const plate = 'inset(7% 0% 7% 0% round 50%)';
+  addEventListener('wheel', hold, {passive:false});
+  addEventListener('touchmove', hold, {passive:false});
+  document.body.append(shutter, photo);
+  try {
+    photo.animate({transform:[at(x, y, .08), middle], clipPath:[plate, plate]},
+      {duration:620, easing:'cubic-bezier(.3,.9,.3,1)', fill:'forwards'});
+    await shutter.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`]},
+      {duration:620, easing:'cubic-bezier(.65,0,.25,1)', fill:'forwards'}).finished;
+
+    history.pushState(null, '', '#demo');
+    demo.scrollIntoView({behavior:'instant'});
+    viewfinder.style.visibility = 'hidden';
+    await nextFrame();
+    await nextFrame();
+    const frame = viewfinder.getBoundingClientRect();
+    const settle = {duration:760, easing:'cubic-bezier(.3,1,.35,1)', fill:'forwards'};
+    shutter.animate({opacity:[1, 0]}, {duration:420, easing:'ease-out', fill:'forwards'});
+    demo.querySelector('.phone-stage').animate({transform:['translateY(90px)', 'translateY(0px)']}, {...settle, fill:'none'});
+    await photo.animate({
+      transform:[middle, at(frame.left + frame.width / 2, frame.top + frame.height / 2, frame.width / viewfinder.offsetWidth)],
+      clipPath:[plate, 'inset(0% 0% 0% 0% round 14px)'],
+    }, settle).finished;
+    viewfinder.style.visibility = '';
+    await photo.animate({opacity:[1, 0]}, {duration:140, fill:'forwards'}).finished;
+    scan.focus({preventScroll:true});
+  } finally {
+    viewfinder.style.visibility = '';
+    shutter.remove();
+    photo.remove();
+    removeEventListener('wheel', hold);
+    removeEventListener('touchmove', hold);
+    opening = false;
+  }
+}
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href="#demo"]');
+  if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (opening) return event.preventDefault();
+  const box = demo.getBoundingClientRect();
+  const here = box.top < innerHeight / 2 && box.bottom > innerHeight / 2;
+  if (here || reducedMotion.matches) return; // a plain link is enough
+  event.preventDefault();
+  openDemo(link);
 });
-backDemo.addEventListener('click', () => {
-  reference.hidden = true;
-  demoPanel.hidden = false;
-  byId('snap-app-screen').focus({preventScroll:true});
-});
-reference.hidden = true;
-demoPanel.hidden = false;
-backDemo.hidden = false;
+
+// Without JavaScript the phone keeps showing Today. With it, the demo starts at the scan.
+// Browsers can restore an old serving choice on reload, so the numbers are read again.
+estimate();
+showStep('snap-capture');

@@ -1,0 +1,310 @@
+/* Two pinned 3D stages: the day dial and the look inside the app.
+   .world3d is set by scene.js when WebGL is available. */
+html { scroll-padding-top: 64px; }
+html, body { overflow-x: clip; }
+
+/* The header stays, so the download is always one click away. */
+body > header { position: sticky; top: 0; z-index: 8; min-height: 64px; }
+body > header::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw);
+  background: var(--paper); transition: background-color .9s ease;
+}
+header.over-day:has(~ main .day-stage[data-chapter="1"])::before { background: #f5edc9; }
+header.over-day:has(~ main .day-stage[data-chapter="2"])::before { background: #f6e2cf; }
+header.over-day:has(~ main .day-stage[data-chapter="3"])::before { background: #e1eadb; }
+body > header { transition: color .15s; }
+header.over-night { color: #f3f0e8; }
+/* A separate dark layer, so the bar keeps pace with the text colour in both directions. */
+body > header::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw);
+  background: #131211; opacity: 0; transition: opacity .15s;
+}
+header.over-night::after { opacity: 1; }
+/* Night falls while the dial leaves: world.js moves --dusk from 0 to 1. */
+.world3d header.dusk { color: #f3f0e8; }
+.world3d header:not(.over-night)::after { opacity: var(--dusk, 0); }
+
+.day, .inside { --wrap: min(1360px, calc(100% - clamp(24px, 7vw, 104px))); position: relative; }
+.day-stage canvas, .inside-stage canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: none; opacity: 0; transition: opacity .5s ease;
+}
+.world3d .day-stage canvas, .world3d .inside-stage canvas { display: block; }
+.day-stage canvas.ready, .inside-stage canvas.ready { opacity: 1; }
+.world3d .stage-poster { display: none; }
+
+/* A: the day dial */
+.day-stage {
+  position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; z-index: 0;
+  transition: background-color .9s ease;
+}
+.day { margin-top: -64px; }
+.world3d .day-stage { position: sticky; top: 0; margin-bottom: -100vh; margin-bottom: -100svh; }
+.world3d .day-stage[data-chapter="1"] { background-color: #f5edc9; }
+.world3d .day-stage[data-chapter="2"] { background-color: #f6e2cf; }
+.world3d .day-stage[data-chapter="3"] { background-color: #e1eadb; }
+.day-stage .stage-poster {
+  position: absolute; right: 0; top: 50%; translate: 0 -54%;
+  width: 56%; height: auto;
+}
+
+.day .hero, .day .field { position: relative; width: var(--wrap); margin: 0 auto; }
+.world3d .day .hero, .world3d .day .field { pointer-events: none; }
+.world3d .lead, .world3d .story { pointer-events: auto; }
+.day .hero {
+  display: flex; align-items: center; min-height: 100vh; min-height: 100svh;
+  overflow: visible; border-radius: 0; background: none; text-align: left;
+}
+.day .lead { width: 47%; padding: 64px 0 3vh; }
+.day .lead h1 { margin: 22px 0 20px; font-size: clamp(44px, 5.5vw, 84px); line-height: 1; letter-spacing: -.04em; }
+.day .deck { max-width: 38ch; margin: 0 0 26px; }
+.day .hero-actions { justify-content: flex-start; }
+.day .demo-link { background: #fffefb; }
+.day .release-meta { margin-top: 14px; }
+
+.demo-copy h2, .inside-copy h2 {
+  font: 700 clamp(36px, 4.6vw, 68px)/1.02 Public, Arial, sans-serif; letter-spacing: -.04em; text-wrap: balance;
+}
+
+.chapters .spread {
+  --guide-accent: #6d5b08;
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center;
+  gap: clamp(24px, 6vw, 96px); padding: 60px 0; border: 0; scroll-margin-top: 0;
+}
+.chapters .meal-spread { --guide-accent: #82410f; }
+.chapters .study-spread { --guide-accent: #2f5e36; }
+.chapters .meal-spread .story { grid-column: 1; }
+.chapters .meal-spread figure { grid-column: 2; }
+.chapters .story h2 { margin: 14px 0; font-size: clamp(34px, 4.2vw, 62px); line-height: 1.02; letter-spacing: -.04em; }
+.chapters .story .eyebrow { font: 700 14px/1.4 Public, Arial, sans-serif; letter-spacing: 0; }
+.chapters .story .eyebrow i { display: none; }
+.chapters .story > p:not(.eyebrow) { max-width: 44ch; font-size: 16px; }
+.chapters .story fieldset { margin-top: 24px; }
+.chapters .story legend { color: #57544b; font-size: 14px; }
+.chapters .choices span { background: #fffefb; font-size: 14px; padding: 0 14px; }
+.chapters figcaption { font-size: 14px; }
+.chapters .workbench { height: clamp(320px, 36vw, 500px); }
+
+/* With the 3D stage the drawn object gives way and only its result line stays. */
+.world3d .chapters .spread {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
+  min-height: 118vh; min-height: 118svh; padding: 0;
+  scroll-margin-top: calc(-9svh - 64px); /* a link lands with the chapter centred */
+}
+.world3d .field { scroll-margin-top: calc(-9svh - 64px); }
+.world3d .chapters .story, .world3d .chapters figure { width: 36%; }
+.world3d .chapters figure { margin: 0; }
+.world3d .chapters .workbench { display: none; }
+
+.day .contents { display: none; }
+.world3d .day .contents {
+  position: absolute; z-index: 1; bottom: 18px; left: 68.5%; top: auto; translate: -50%;
+  display: flex; white-space: nowrap; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: 999px;
+  background: #fffefb; box-shadow: 0 6px 20px #3b31121a;
+}
+/* The current time sits at the tip of the orange pointer. */
+.day-clock { display: none; }
+.world3d .day-clock {
+  position: absolute; left: 0; top: 0; display: block; padding: 7px 11px; border-radius: 8px;
+  background: #e96a33; color: #191815; font: 700 17px/1 Public, Arial, sans-serif; font-variant-numeric: tabular-nums;
+  opacity: 0; transition: opacity .5s ease .9s;
+}
+.day-stage canvas.ready ~ .day-clock { opacity: 1; }
+.day .contents a { min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 600; }
+.day .contents a::before { content: none; }
+.day .contents a:hover { background: #f3f0e3; text-decoration: none; }
+.day .contents a[aria-current] { background: var(--graphite); color: #fffdf4; }
+
+/* The handover from the dial to the look inside. Both stages stay pinned for a moment while they swap. */
+.world3d .day::after { content: ""; display: block; height: 40vh; height: 40svh; }
+.world3d .day-stage::before {
+  content: ""; position: absolute; inset: 0; background: #131211; opacity: var(--dusk, 0);
+}
+.world3d .day :is(.chapters, .contents) { opacity: var(--story, 1); }
+.world3d .day.leaving .contents { pointer-events: none; }
+.world3d .day.leaving .day-clock { opacity: 0; transition: opacity .2s; }
+.world3d .inside { margin-top: -40vh; margin-top: -40svh; scroll-margin-top: -64px; }
+.world3d .inside:not(.arrived) { pointer-events: none; }
+.world3d .inside:not(.arrived) canvas { opacity: 0; }
+.world3d .inside:not(.arrived) .inside-copy { opacity: var(--copy, 0); }
+/* The background waits for the canvas, so the phone does not dim during the swap. */
+.world3d .inside.arrived .inside-stage { background-color: #131211; transition: background-color 0s .35s; }
+.world3d .inside-stage canvas { transition-duration: .35s; }
+@media (prefers-reduced-motion: reduce) {
+  .world3d .day-stage canvas.ready { opacity: calc(1 - var(--dusk, 0)); }
+}
+
+/* The handover from the look inside to the demo. The demo slides in under the pinned stage,
+   and the last phone of the stack lands on the working one, which is hidden until then. */
+/* --swap is how far down the window the demo is when the phones change places. Links to the demo
+   stop further on (-104px, less the page's 64px scroll padding), so they always get past it. */
+.world3d main .demo {
+  --swap: 16px; margin-top: calc(-100vh + var(--swap)); margin-top: calc(-100svh + var(--swap)); scroll-margin-top: -104px;
+}
+.world3d .inside.leaving { z-index: 2; pointer-events: none; }
+.world3d .inside.leaving .inside-stage { background: none; transition: none; }
+.world3d .inside.leaving .inside-copy { opacity: var(--away, 1); }
+.world3d .inside.leaving .layers button { pointer-events: none; }
+.world3d .inside-stage::before {
+  content: ""; position: absolute; left: var(--spot-x, 50%); top: var(--spot-y, 50%); width: var(--disc-size, 440px); aspect-ratio: 1;
+  translate: -50% -50%; scale: var(--disc, 0); opacity: 0; border-radius: 50%; border: 2px solid #8b7a25; background: #201e19;
+}
+.world3d .inside.leaving:not(.landed) .inside-stage::before { opacity: 1; }
+.world3d .inside.leaving.landed canvas { opacity: 0; }
+.world3d .handset { transform: none !important; } /* the 3D phone does the arriving */
+.world3d .demo.flying .handset { opacity: 0; transition: opacity 0s .35s; }
+.world3d .demo.flying .phone-stage::before { opacity: 0; }
+.world3d .demo.flying .demo-copy { opacity: var(--copy, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .world3d .inside.leaving canvas { opacity: var(--away, 1); }
+}
+
+/* On a phone the heading is at the top, so it needs the room to clear the header. */
+@media (max-width: 750px), (max-width: 1000px) and (orientation: portrait) {
+  .world3d main .demo { --swap: 36px; scroll-margin-top: -64px; }
+}
+
+/* From here down the page is dark. */
+.night { color: #f3f0e8; background: #131211; color-scheme: dark; }
+.night :is(a, button, summary):focus-visible { outline-color: #f4e04d; }
+
+/* B: inside the app */
+.world3d .inside { height: 480vh; }
+.inside-stage { position: relative; min-height: 620px; display: flex; align-items: center; overflow: hidden; }
+.world3d .inside-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
+.inside-copy { position: relative; width: var(--wrap); margin: 0 auto; pointer-events: none; }
+.inside-copy h2, .layers { width: 34%; }
+.inside-stage .stage-poster { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 60%; height: 100%; object-fit: contain; }
+.layers { list-style: none; margin: 34px 0 0; padding: 0; }
+.layers li { padding: 11px 0; }
+.layers h3 { margin: 0; font-size: 21px; line-height: 1.3; letter-spacing: -.02em; }
+.layers button {
+  min-height: 44px; margin: -8px -10px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; pointer-events: auto;
+}
+.layers button:hover { color: #f3f0e8; }
+.layers button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.layers p { max-width: 38ch; margin: 4px 0 0; color: #c9c2b5; }
+.world3d .layers h3 { color: #928b7f; transition: color .35s ease; }
+.world3d .layers p { display: grid; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .35s ease, max-height .35s ease; }
+.world3d .layers .on h3 { color: #f4e04d; }
+.world3d .layers .on:nth-child(3) h3 { color: #ffa552; }
+.world3d .layers .on:nth-child(4) h3 { color: #7ee081; }
+.world3d .layers .on:nth-child(5) h3 { color: #8ec2ff; }
+.world3d .layers .on p { opacity: 1; max-height: 5em; }
+
+/* The working demo */
+main .demo {
+  display: grid; grid-template-columns: minmax(0, 460px) 440px; justify-content: center; align-items: center;
+  gap: clamp(32px, 7vw, 110px); padding: clamp(56px, 8vw, 116px) 0; text-align: left; scroll-margin-top: -40px;
+}
+.demo-lead { max-width: 38ch; margin: 18px 0 26px; color: #c9c2b5; font-size: 17px; }
+/* The phone stands on a disc, like it does on the day dial. */
+.demo .phone-stage::before {
+  content: ""; position: absolute; inset: 50% auto auto 50%; width: 100%; aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 50%; border: 2px solid #8b7a25; background: #201e19;
+}
+.demo-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.demo-steps li {
+  position: relative; display: grid; grid-template-columns: 34px 76px 1fr; align-items: center; min-height: 54px;
+  color: #a8a194; counter-increment: step;
+}
+.demo-steps li::before {
+  content: counter(step); z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: #302d26; color: #d6cfc1; font-size: 13px; font-weight: 700; transition: background-color .3s ease, color .3s ease;
+}
+.demo-steps li + li::after { content: ""; position: absolute; left: 12px; top: -14px; width: 2px; height: 28px; background: #302d26; transition: background-color .3s ease; }
+.demo-steps b { color: #c9c2b5; font-size: 17px; transition: color .3s ease; }
+.demo-steps .done::before { content: "✓"; background: #f3f0e8; color: #191815; }
+.demo-steps :is(.done + li, .done)::after { background: #f3f0e8; }
+.demo-steps [aria-current] { color: #e4decf; }
+.demo-steps [aria-current]::before { background: var(--yellow); color: #191815; }
+.demo-steps [aria-current] b { color: #f4e04d; }
+.demo-restart {
+  min-height: 44px; margin: 18px 0 0; padding: 0 18px; border: 1px solid #6b6557; border-radius: 999px;
+  background: none; color: #f3f0e8; font: 600 14px/1 Public, Arial, sans-serif; cursor: pointer;
+}
+.demo-restart:hover { background: #2a2721; }
+.demo-restart[hidden] { display: block; visibility: hidden; } /* keeps its place, so nothing jumps */
+
+/* The jump to the demo: see openDemo in scene.js. */
+.shutter { position: fixed; inset: 0; z-index: 9; background: #131211; }
+.shutter-photo { position: fixed; left: 0; top: 0; z-index: 10; max-width: none; object-fit: cover; pointer-events: none; }
+
+/* Short laptops: the dial sits lower, so move the bar clear of the time label. */
+@media (max-height: 800px) and (min-width: 1001px) {
+  .world3d .day .contents { left: 63%; }
+  .inside-stage { padding-block: 72px 40px; }
+  .inside-copy h2 { font-size: 46px; }
+  .layers li { padding: 7px 0; }
+}
+@media (max-width: 1000px) and (min-width: 751px) {
+  .day .contents a { padding: 0 10px; font-size: 13px; }
+  .world3d .chapters .story, .world3d .chapters figure { width: 34%; }
+}
+@media (max-width: 750px), (max-width: 1000px) and (orientation: portrait) {
+  .world3d .day-clock { padding: 5px 8px; font-size: 14px; }
+  .day-stage .stage-poster { top: auto; bottom: 74px; translate: none; width: 100%; }
+  .day .hero { align-items: flex-start; }
+  .day .lead { width: 100%; padding: 82px 0 0; }
+  .day .lead h1 { margin: 14px 0 12px; font-size: clamp(38px, 11.2vw, 60px); }
+  .day .deck { margin-bottom: 16px; }
+  .chapters .spread { grid-template-columns: 1fr; gap: 18px; padding: 34px 0; }
+  .chapters .meal-spread figure { grid-column: 1; grid-row: auto; }
+  .chapters .workbench { height: 300px; }
+
+  /* The scene keeps the upper part of the screen. The text swaps in a panel pinned below it. */
+  .world3d .day { --panel: clamp(356px, 45svh, 420px); }
+  .world3d .day .hero { min-height: 125svh; }
+  .world3d .day .field { width: 100%; height: calc(var(--panel) + 235svh); }
+  .world3d .chapters {
+    position: sticky; top: calc(100svh - var(--panel)); display: grid; height: var(--panel);
+    border-radius: 22px 22px 0 0; background: #fffefb; box-shadow: 0 -8px 30px #3b31121f; pointer-events: auto;
+  }
+  /* Fills the strip that appears when the browser's own toolbar slides away. */
+  .world3d .chapters::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; background: #fffefb; }
+  .world3d .chapters .spread {
+    grid-area: 1 / 1; justify-content: flex-start; min-height: 0; padding: 18px clamp(12px, 3.5vw, 52px) 0;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  }
+  .world3d .day-stage:is([data-chapter="0"], [data-chapter="1"]) ~ .field #today,
+  .world3d .day-stage[data-chapter="2"] ~ .field #nutrition,
+  .world3d .day-stage[data-chapter="3"] ~ .field #study { opacity: 1; pointer-events: auto; }
+  .world3d .chapters :is(.story, fieldset) { pointer-events: inherit; }
+  .world3d .chapters .story, .world3d .chapters figure { width: 100%; }
+  .world3d .chapters figcaption { min-height: 0; padding-top: 10px; }
+  .chapters .story h2 { margin: 6px 0 8px; font-size: 32px; }
+  .chapters .story > p:not(.eyebrow) { font-size: 15px; line-height: 1.5; }
+  .chapters .story fieldset { margin-top: 12px; }
+  .world3d .day .contents { display: none; }
+
+  .inside-stage { min-height: 0; padding: 56px 0; flex-direction: column; }
+  .inside-stage .stage-poster { position: static; translate: none; width: 100%; height: auto; order: 2; }
+  .inside-copy h2, .layers { width: 100%; }
+  .world3d .inside-stage { padding: 0; }
+  .world3d .inside-copy { height: 100%; padding: 84px 0 28px; display: flex; flex-direction: column; justify-content: space-between; }
+  /* The names form two rows, with the current description under them. */
+  .world3d .layers { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; row-gap: 6px; margin: 0; }
+  .world3d .layers li { display: contents; }
+  .world3d .layers h3 { grid-row: 1; font-size: 16px; }
+  .world3d .layers li:nth-child(n + 4) h3 { grid-row: 2; }
+  .world3d .layers p { grid-area: 3 / 1 / auto / -1; max-height: none; min-height: 3.2em; margin-top: 10px; }
+  main .demo { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 92px; }
+  .demo .phone-stage { min-width: 0; }
+  .demo .phone-stage::before { width: min(100%, 440px); }
+  /* The steps become one row above the phone. */
+  .demo-copy { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  .demo-copy :is(h2, .demo-steps) { grid-column: 1 / -1; }
+  .demo-lead { margin: 0 0 8px; }
+  .demo-steps { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .demo-steps li { display: block; min-height: 0; text-align: center; }
+  .demo-steps li::before { position: relative; margin: 0 auto 5px; }
+  .demo-steps li + li::after { left: -50%; top: 12px; width: 100%; height: 2px; }
+  .demo-steps b { font-size: 14px; }
+  .demo-steps li span { display: none; }
+  .demo-restart { grid-area: 2 / 2; margin: 0 0 8px; }
+}
+@media (max-width: 350px) {
+  .chapters .story h2 { font-size: 26px; }
+  .chapters .story > p:not(.eyebrow) { font-size: 14px; }
+}

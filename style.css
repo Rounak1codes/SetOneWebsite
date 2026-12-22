@@ -74,7 +74,7 @@ h2{margin:0}dd{color:#bcb6aa;font-size:15px;line-height:1.6;margin:3px 0}.notes{
 .slot span,.slot b { display: block; }.slot span { font-size: 9px; letter-spacing: .03em; }.slot b { font-size: 13px; }
 .class-slot { top: 0; height: 44px; background: #393830; color: #fff9eb; transform: translateZ(5px); }
 .task-slot { top: 48px; background: var(--yellow); transform: translateZ(14px); transition: transform .38s ease; }
-.pin-slot { top: 144px; background: #c9c4b1; border-left: 3px solid #595742; transform: translateZ(5px); }
+.pin-slot { top: 192px; background: #c9c4b1; border-left: 3px solid #595742; transform: translateZ(5px); }
 .spread:has([value=eleven]:checked) .class-slot { height: 92px; }
 .spread:has([value=eleven]:checked) .task-slot { transform: translate3d(0,48px,14px); }
 .until-eleven,.logged,.when { display: none; }

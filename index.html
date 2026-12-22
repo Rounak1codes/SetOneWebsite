@@ -1,171 +1,159 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f1eb"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Plan your day, log meals by photo, and stay on top of study reviews. Explore the SetOne Android screens or download the early-access app."><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="landing.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><script defer src="/analytics.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a class="guide-nav" href="#field">How it works</a><a class="guide-nav" href="#questions">FAQ</a><a class="release-nav" href="/downloads/SetOne-v27.apk" download>Download app <span aria-hidden="true">↓</span></a></nav></header><main id="main"><section class="hero" aria-labelledby="intro"><div class="lead"><p class="hero-label"><span aria-hidden="true"></span> Android early access</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f1eb"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Plan your day, log meals by photo, and stay on top of study reviews. Explore the SetOne Android screens or download the early-access app."><meta property="og:type" content="website"><meta property="og:site_name" content="SetOne"><meta property="og:title" content="Meals, tasks &amp; study. One timeline."><meta property="og:description" content="Plan around class, log meals from photos, and know what to review next. Android early access."><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="world.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><script defer src="/analytics.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a class="guide-nav" href="#field">How it works</a><a class="guide-nav" href="#questions">FAQ</a><a class="demo-nav" href="#demo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.3" r="3.4"/></svg>Live demo</a></nav></header><main id="main"><div class="day">
+  <div class="day-stage" data-chapter="0">
+    <img class="stage-poster" src="assets/day-dial.webp" width="1100" height="900" alt="">
+    <canvas id="day-canvas" aria-hidden="true"></canvas>
+    <nav class="contents" aria-label="How SetOne works">
+      <a href="#today">Plan your day</a>
+      <a href="#nutrition">Log a meal</a>
+      <a href="#study">Plan a review</a>
+    </nav>
+    <span class="day-clock" aria-hidden="true">06:00</span>
+  </div>
+  <section class="hero" aria-labelledby="intro"><div class="lead"><p class="hero-label"><span aria-hidden="true"></span> Android early access</p>
       <h1 id="intro"><span>Meals, tasks &amp; study.</span><br><em>One timeline.</em></h1>
       <p class="deck">Plan around class, log meals from photos, and know what to review next.</p>
       <div class="hero-actions">
         <a class="cta" href="/downloads/SetOne-v27.apk" download>Download for Android <span aria-hidden="true">↓</span></a>
         <a class="demo-link" href="#demo">Try Meal Snap <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="release-meta">Android 7.0+ <span aria-hidden="true">·</span> APK · 48 MB</p></div><section class="demo" id="demo" aria-label="SetOne Android gallery">
-  <div class="phone-stage">
-    <div class="stage-notes">
-      <a class="stage-note stage-note-plan" href="#today">
-        <span class="stage-note-label">Today <span aria-hidden="true">↗</span></span>
-        <strong>Make room for what matters</strong>
-        <span class="mini-event"><time>09:00</time> Design studio</span>
-        <span class="mini-event"><time>10:00</time> Sketch review</span>
-      </a>
-      <a class="stage-note stage-note-meal" href="#nutrition">
-        <img src="assets/sample-lunch.webp" alt="" width="64" height="64">
-        <span><span class="stage-note-label">Meal Snap</span><strong>Rice &amp; dal</strong><small>480 kcal estimated</small></span>
-        <span class="stage-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="stage-note stage-note-study" href="#study">
-        <span class="stage-note-label">Study &amp; Focus <span aria-hidden="true">↗</span></span>
-        <strong>Cell division</strong>
-        <small>Next review · In 7 days</small>
-      </a>
-      <a class="stage-note stage-note-offline" href="#features"><span aria-hidden="true">✓</span><strong>Works offline</strong></a>
-    </div>
-    <div class="handset">
-      <div class="glass-face">
-        <div class="phone-pages" role="group" aria-label="SetOne app screens with example data">
-          <div class="phone-page snap-screen" id="snap-demo">
-            <div class="snap-reference" id="snap-reference">
-              <img src="assets/app-meal-snap.webp" width="720" height="1372" alt="Meal Snap on Android with options to find food, take a photo, choose a photo, or look up a barcode." draggable="false">
-              <div class="snap-heading" aria-hidden="true">Add meal</div>
-              <div class="snap-meal">Rice &amp; dal</div>
-              <button type="button" class="snap-button snap-primary snap-back-demo" id="snap-back-demo" hidden>Try the scan demo</button>
-            </div>
-            <div class="snap-demo-panel" id="snap-interactive" hidden>
-              <div class="snap-grip" aria-hidden="true"></div>
-              <header class="snap-demo-header">
-                <h2>Meal Snap</h2>
-                <button type="button" class="snap-button snap-secondary" id="snap-app-screen">App screen</button>
-              </header>
-              <div class="snap-demo-body" id="snap-capture">
-                <div class="snap-preview" id="snap-viewfinder">
-                  <img src="assets/sample-lunch.webp" width="640" height="640" alt="Sample lunch of rice and lentil dal" draggable="false" fetchpriority="high">
-                  <span>Sample photo</span>
-                </div>
-                <h3>Rice &amp; dal</h3>
-                <button type="button" class="snap-button snap-primary" id="snap-scan">Scan sample meal <span aria-hidden="true">→</span></button>
-                <p class="snap-detail">Try the flow with a sample photo.</p>
-              </div>
-              <div class="snap-demo-body" id="snap-estimate" hidden>
-                <h3 id="snap-estimate-title" tabindex="-1">Review estimate</h3>
-                <div class="snap-card">
-                  <strong>Rice &amp; dal</strong>
-                  <div class="snap-items"><span>Rice <b id="snap-rice">160 g</b></span><span>Dal <b id="snap-dal">180 g</b></span></div>
-                </div>
-                <fieldset class="snap-portions">
-                  <legend>Servings eaten</legend>
-                  <div class="choices">
-                    <label><input type="radio" name="snap-portions" value="0.75"><span>0.75×</span></label>
-                    <label><input type="radio" name="snap-portions" value="1" checked><span>1×</span></label>
-                    <label><input type="radio" name="snap-portions" value="1.25"><span>1.25×</span></label>
-                    <label><input type="radio" name="snap-portions" value="1.5"><span>1.5×</span></label>
-                  </div>
-                </fieldset>
-                <div class="snap-card snap-totals">
-                  <p><strong id="snap-kcal">480</strong> kcal <small>estimated</small></p>
-                  <dl>
-                    <div><dt>Protein</dt><dd id="snap-protein">18 g</dd></div>
-                    <div><dt>Carbs</dt><dd id="snap-carbs">64 g</dd></div>
-                    <div><dt>Fat</dt><dd id="snap-fat">17 g</dd></div>
-                  </dl>
-                </div>
-                <button type="button" class="snap-button snap-primary" id="snap-confirm">Confirm and log</button>
-              </div>
-              <div class="snap-demo-body" id="snap-logged" hidden>
-                <div class="snap-card snap-result">
-                  <h3>Meal logged</h3>
-                  <p id="snap-saved">Rice &amp; dal added to Today.</p>
-                </div>
-                <button type="button" class="snap-button snap-primary" id="snap-open-today">View Today <span aria-hidden="true">→</span></button>
-                <button type="button" class="snap-button snap-secondary" id="snap-reset">Reset demo</button>
-              </div>
-              <div class="snap-home" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="phone-page cropped-screen" id="today-demo">
-            <img src="assets/app-today-cropped.webp" width="720" height="1536" alt="SetOne Today with daily nutrition, timetable, study, training, activities, and water cards." draggable="false">
-          </div>
-          <div class="phone-page cropped-screen" id="schedule-demo">
-            <img src="assets/app-schedule-cropped.webp" width="720" height="1536" alt="SetOne Schedule with a week picker, planning shortcuts, and two logged meals on the timeline." draggable="false">
-          </div>
-          <div class="phone-page cropped-screen" id="nutrition-demo">
-            <img src="assets/app-nutrition-cropped.webp" width="720" height="1536" alt="SetOne Nutrition showing the daily meal box, remaining calories, and protein, carb, and fat totals." draggable="false">
-          </div>
-          <div class="phone-page cropped-screen" id="activities-demo">
-            <img src="assets/app-activities-cropped.webp" width="720" height="1536" alt="SetOne Activities and Cardio with saved distance and options for walking, jogging, running, and hiking." draggable="false">
-            <div class="activity-distance" aria-label="Saved distance: 6.4 kilometers">6.40 <small>km</small></div>
-          </div>
-          <div class="phone-page cropped-screen" id="water-demo">
-            <img src="assets/app-water-cropped.webp" width="720" height="1536" alt="SetOne Water with a hydration goal, drink history, and a sleep check-in." draggable="false">
-          </div>
-          <div class="phone-page cropped-screen" id="coach-demo">
-            <img src="assets/app-coach-cropped.webp" width="720" height="1536" alt="SetOne Coach with prompts to plan your day, plan a workout, check protein, or log a meal." draggable="false">
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <nav class="phone-nav" aria-label="Choose an app screen">
-    <a href="#snap-demo">Meal Snap</a>
-    <a href="#today-demo">Today</a>
-    <a href="#schedule-demo">Schedule</a>
-    <a href="#nutrition-demo">Nutrition</a>
-    <a href="#activities-demo">Activities</a>
-    <a href="#water-demo">Water</a>
-    <a href="#coach-demo">Coach</a>
-  </nav>
-  <p class="demo-note">Try a sample scan or browse real Android screens with demo data.</p>
-  <p class="demo-note" id="snap-demo-summary" hidden></p>
-  <p class="sr" id="snap-announcement" role="status"></p>
-</section></section><div id="field" class="field">
-    <div class="field-intro">
-    <h2>See a day come together.</h2>
-    <p>Move a class, log lunch, or rate a study topic in the sample below.</p>
-  </div>
-  <nav class="contents" aria-label="How SetOne works">
-    <a href="#today"><span>Plan your day</span><small>Today</small></a>
-    <a href="#nutrition"><span>Log a meal</span><small>Nutrition</small></a>
-    <a href="#study"><span>Plan a review</span><small>Study &amp; Focus</small></a>
-  </nav>
-  <div class="feature-grid">
+      <p class="release-meta">Android 7.0+ <span aria-hidden="true">·</span> APK · 48 MB</p></div></section>
+<div id="field" class="field">
+  <div class="chapters">
   <section class="spread day-spread" id="today" aria-labelledby="day-title">
     <div class="story"><p class="eyebrow"><i></i>09:00 &nbsp;/&nbsp; TODAY</p><h2 id="day-title">Plan around class.</h2>
       <p>A fixed class holds its place. SetOne fits flexible tasks into the openings before their deadlines. Pin a block when its time matters.</p>
       <fieldset><legend>Try extending the sample class</legend><div class="choices"><label><input type="radio" name="class-end" value="ten" checked><span>Ends at 10:00</span></label><label><input type="radio" name="class-end" value="eleven"><span>Ends at 11:00</span></label></div></fieldset>
     </div>
     <figure><div class="workbench" aria-hidden="true"><div class="agenda-object">
-      <div class="agenda-sheet"><div class="object-heading">MON 12 OCT <b>Schedule</b></div>
+      <div class="agenda-sheet"><div class="object-heading">TUE 22 DEC <b>Schedule</b></div>
       <div class="time-grid"><small>09:00</small><small>10:00</small><small>11:00</small><small>12:00</small><small>13:00</small>
       <div class="slot class-slot"><span>Fixed class</span><b>Design studio</b></div>
       <div class="slot task-slot"><span>Flexible · 30 min</span><b>Sketch review</b></div>
-      <div class="slot pin-slot"><span>Pinned · 12:00</span><b>Team check-in</b></div></div></div>
-    </div></div><figcaption aria-live="polite" aria-atomic="true"><b>Sample schedule</b><span class="until-ten">Sketch review fits at 10:00.</span><span class="until-eleven">Sketch review moves to 11:00. The noon check-in stays pinned.</span></figcaption></figure>
+      <div class="slot pin-slot"><span>Pinned · 13:00</span><b>Team check-in</b></div></div></div>
+    </div></div><figcaption aria-live="polite" aria-atomic="true"><b>Sample schedule</b><span class="until-ten">Sketch review fits at 10:00.</span><span class="until-eleven">Sketch review moves to 11:00. The 13:00 check-in stays pinned.</span></figcaption></figure>
   </section>
   <section class="spread meal-spread" id="nutrition" aria-labelledby="meal-title">
-    <div class="story"><p class="eyebrow"><i></i>12:30 &nbsp;/&nbsp; NUTRITION</p><h2 id="meal-title">Log lunch.</h2>
+    <div class="story"><p class="eyebrow"><i></i>12:00 &nbsp;/&nbsp; NUTRITION</p><h2 id="meal-title">Log lunch.</h2>
       <p>Put a meal on the timeline before you eat. When lunch arrives, adjust the portions and log it. Only confirmed meals count toward your daily totals.</p>
       <fieldset><legend>Compare the same sample lunch</legend><div class="choices"><label><input type="radio" name="meal-state" value="planned" checked><span>Planned</span></label><label><input type="radio" name="meal-state" value="logged"><span>Logged</span></label></div></fieldset>
     </div>
     <figure><div class="workbench" aria-hidden="true"><div class="meal-object">
       <div class="plate meal-photo"><img src="assets/sample-lunch.webp" width="640" height="640" alt="" loading="lazy"></div>
-      <div class="meal-slip"><small>SETONE / LUNCH</small><b>Rice &amp; dal</b><div>12:30 <span>1 serving</span></div><hr><small>ADDED TO DAILY TOTAL</small><strong><span class="planned">0</span><span class="logged">480</span> <i>kcal</i></strong><em class="planned">PLANNED</em><em class="logged">LOGGED</em></div>
+      <div class="meal-slip"><small>SETONE / LUNCH</small><b>Rice &amp; dal</b><div>12:00 <span>1 serving</span></div><hr><small>ADDED TO DAILY TOTAL</small><strong><span class="planned">0</span><span class="logged">480</span> <i>kcal</i></strong><em class="planned">PLANNED</em><em class="logged">LOGGED</em></div>
     </div></div><figcaption aria-live="polite" aria-atomic="true"><b>Sample meal</b><span class="planned">Planning this serving adds 0 kcal to the day.</span><span class="logged">Logging this sample serving adds 480 kcal.</span></figcaption></figure>
   </section>
   <section class="spread study-spread" id="study" aria-labelledby="study-title">
-    <div class="story"><p class="eyebrow"><i></i>14:00 &nbsp;/&nbsp; STUDY &amp; FOCUS</p><h2 id="study-title">Time your next review.</h2>
+    <div class="story"><p class="eyebrow"><i></i>15:00 &nbsp;/&nbsp; STUDY &amp; FOCUS</p><h2 id="study-title">Time your next review.</h2>
       <p>Study a topic with the focus timer, then rate how it went. The rating sets the interval until your next review. Change it and the same pending review updates.</p>
       <fieldset><legend>Rate the sample topic</legend><div class="choices"><label><input type="radio" name="rating" value="again"><span>Again</span></label><label><input type="radio" name="rating" value="hard"><span>Hard</span></label><label><input type="radio" name="rating" value="good" checked><span>Good</span></label><label><input type="radio" name="rating" value="easy"><span>Easy</span></label></div></fieldset>
     </div>
-    <figure><div class="workbench" aria-hidden="true"><div class="study-object"><div class="index-back"></div><div class="topic-card"><small>BIOLOGY &nbsp;/&nbsp; MON 12 OCT</small><b>Cell division</b><div class="cells"><i></i><i></i></div></div><div class="review-card"><small>NEXT REVIEW</small><strong class="when again">Tue 13 Oct</strong><strong class="when hard">Thu 15 Oct</strong><strong class="when good">Mon 19 Oct</strong><strong class="when easy">Mon 2 Nov</strong><div class="rule"></div><span>Review queue</span></div></div></div>
-    <figcaption aria-live="polite" aria-atomic="true"><b>Sample review</b><span class="when again">Again schedules the next review in 1 day, on Tue 13 Oct.</span><span class="when hard">Hard schedules the next review in 3 days, on Thu 15 Oct.</span><span class="when good">Good schedules the next review in 7 days, on Mon 19 Oct.</span><span class="when easy">Easy schedules the next review in 21 days, on Mon 2 Nov.</span></figcaption></figure>
+    <figure><div class="workbench" aria-hidden="true"><div class="study-object"><div class="index-back"></div><div class="topic-card"><small>BIOLOGY &nbsp;/&nbsp; TUE 22 DEC</small><b>Cell division</b><div class="cells"><i></i><i></i></div></div><div class="review-card"><small>NEXT REVIEW</small><strong class="when again">Wed 23 Dec</strong><strong class="when hard">Fri 25 Dec</strong><strong class="when good">Tue 29 Dec</strong><strong class="when easy">Tue 12 Jan</strong><div class="rule"></div><span>Review queue</span></div></div></div>
+    <figcaption aria-live="polite" aria-atomic="true"><b>Sample review</b><span class="when again">Again schedules the next review in 1 day, on Wed 23 Dec.</span><span class="when hard">Hard schedules the next review in 3 days, on Fri 25 Dec.</span><span class="when good">Good schedules the next review in 7 days, on Tue 29 Dec.</span><span class="when easy">Easy schedules the next review in 21 days, on Tue 12 Jan.</span></figcaption></figure>
   </section>
   </div>
 </div>
+</div>
+<div class="night">
+<section class="inside" id="inside" aria-labelledby="inside-title">
+  <div class="inside-stage">
+    <img class="stage-poster" src="assets/inside-app.webp" width="1100" height="900" alt="" loading="lazy">
+    <canvas id="inside-canvas" aria-hidden="true"></canvas>
+    <div class="inside-copy">
+      <h2 id="inside-title">Take a look inside.</h2>
+      <ol class="layers">
+        <li><h3>Today</h3><p>Nutrition, timetable, study, training and water at a glance.</p></li>
+        <li><h3>Schedule</h3><p>Tasks, workouts and your timetable share one timeline.</p></li>
+        <li><h3>Nutrition</h3><p>Only confirmed meals count toward your daily totals.</p></li>
+        <li><h3>Activities</h3><p>Track a walk, jog, run or hike. Routes are saved on your device.</p></li>
+        <li><h3>Water</h3><p>Log a drink in one tap and see what is left of your goal.</p></li>
+        <li><h3>Coach</h3><p>Ask about your day, meals, study or training. You approve every change.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="demo" id="demo" aria-labelledby="demo-title">
+  <div class="demo-copy">
+    <h2 id="demo-title">Try it yourself.</h2>
+    <p class="demo-lead">Log a sample lunch and watch your day update.</p>
+    <ol class="demo-steps">
+      <li><b>Scan</b> <span>Take a photo of the plate.</span></li>
+      <li><b>Check</b> <span>Set how much you ate.</span></li>
+      <li><b>Log</b> <span>Only a confirmed meal counts.</span></li>
+      <li><b>Today</b> <span>Your totals are up to date.</span></li>
+    </ol>
+    <button type="button" class="demo-restart" id="snap-reset" hidden>Start again</button>
+    <p class="sr" id="snap-announcement" role="status"></p>
+  </div>
+  <div class="phone-stage">
+    <div class="handset">
+      <div class="glass-face" role="group" aria-label="SetOne demo with example data">
+        <div class="phone-page snap-screen" id="snap-demo" hidden>
+          <div class="snap-demo-panel">
+            <div class="snap-grip" aria-hidden="true"></div>
+            <h3 class="snap-title">Meal Snap</h3>
+            <div class="snap-demo-body" id="snap-capture">
+              <div class="snap-preview" id="snap-viewfinder">
+                <img src="assets/sample-lunch.webp" width="640" height="640" alt="Sample lunch of rice and lentil dal" draggable="false">
+                <span>Sample photo</span>
+              </div>
+              <h4>Rice &amp; dal</h4>
+              <p class="snap-detail">A sample photo, so no camera is needed.</p>
+              <button type="button" class="snap-button snap-primary" id="snap-scan">Scan this meal <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="snap-demo-body" id="snap-estimate" hidden>
+              <h4 id="snap-estimate-title" tabindex="-1">Review estimate</h4>
+              <div class="snap-card">
+                <strong>Rice &amp; dal</strong>
+                <div class="snap-items"><span>Rice <b id="snap-rice">160 g</b></span><span>Dal <b id="snap-dal">180 g</b></span></div>
+              </div>
+              <fieldset class="snap-portions">
+                <legend>Servings eaten</legend>
+                <div class="choices">
+                  <label><input type="radio" name="snap-portions" value="0.75"><span>0.75×</span></label>
+                  <label><input type="radio" name="snap-portions" value="1" checked><span>1×</span></label>
+                  <label><input type="radio" name="snap-portions" value="1.25"><span>1.25×</span></label>
+                  <label><input type="radio" name="snap-portions" value="1.5"><span>1.5×</span></label>
+                </div>
+              </fieldset>
+              <div class="snap-card snap-totals">
+                <p><strong id="snap-kcal">480</strong> kcal <small>estimated</small></p>
+                <dl>
+                  <div><dt>Protein</dt><dd id="snap-protein">18 g</dd></div>
+                  <div><dt>Carbs</dt><dd id="snap-carbs">64 g</dd></div>
+                  <div><dt>Fat</dt><dd id="snap-fat">17 g</dd></div>
+                </dl>
+              </div>
+              <button type="button" class="snap-button snap-primary" id="snap-confirm">Confirm and log</button>
+            </div>
+            <div class="snap-demo-body snap-done" id="snap-logged" hidden>
+              <svg class="snap-tick" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M20 33.5l8.5 8.5L45 24.5"/></svg>
+              <h4>Meal logged</h4>
+              <p class="snap-detail" id="snap-saved">Rice &amp; dal · 480 kcal</p>
+              <div class="snap-card snap-day">
+                <span>Today</span>
+                <p><strong id="snap-day-kcal">1,220</strong> kcal</p>
+                <div class="day-bar" aria-hidden="true"><i id="snap-day-before"></i><i id="snap-day-added"></i></div>
+                <p class="snap-detail"><span id="snap-day-left">1,280</span> of 2,500 left</p>
+              </div>
+              <button type="button" class="snap-button snap-primary" id="snap-open-today">View Today <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="snap-home" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="phone-page today-screen" id="today-demo" tabindex="-1" role="group" aria-label="Today, with example data">
+          <div class="today-live">
+            <img src="assets/app-today-live-demo.webp" width="720" height="1536" alt="SetOne Today with cards for nutrition, weight, timetable, study, training, activities and water." draggable="false">
+            <p class="live-kcal"><b id="today-kcal">740</b> kcal <span><i id="today-left">1,760</i> left</span></p>
+            <div class="live-bar" aria-hidden="true"><i id="today-bar"></i></div>
+            <p class="live-protein"><span class="sr">Protein </span><b id="today-protein">49</b> g</p>
+            <p class="live-carbs"><span class="sr">Carbs </span><b id="today-carbs">90</b> g</p>
+            <p class="live-fat"><span class="sr">Fat </span><b id="today-fat">20</b> g</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="notes" id="features" aria-labelledby="features-title">
   <img class="features-photo" src="assets/setone-lifestyle.webp" width="1600" height="900" alt="" loading="lazy">
   <div class="features-copy">
@@ -191,4 +179,5 @@
     <details><summary>What happens to a Meal Snap photo?</summary><p>With a signed-in adult account and your own AI provider key, SetOne sends a resized photo to the provider through its server. Review the estimated items and portions before saving. <a href="privacy/index.html#online-features">Read about online features</a>.</p></details>
     <details><summary>How do I export or delete my data?</summary><p>To export, open Settings, then Privacy and data, and choose <b>Export your data</b>. To delete a cloud account, sign in while online and open Account in Settings. <a href="privacy/index.html#your-choices-and-rights">See the full deletion instructions</a>.</p></details>
   </div>
-</section></main><footer><a class="brand" href="#main"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><div><a href="privacy/index.html">Privacy policy</a><a href="privacy/index.html#your-choices-and-rights">Delete your account</a></div></footer></body></html>
+</section>
+</div></main><footer><a class="brand" href="#main"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><div><a href="privacy/index.html">Privacy policy</a><a href="privacy/index.html#your-choices-and-rights">Delete your account</a></div></footer></body></html>

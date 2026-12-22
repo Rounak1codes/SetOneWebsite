@@ -10,7 +10,8 @@
   "private": true,
   "dependencies": {
     "@vercel/analytics": "2.0.1",
-    "framer-motion": "12.43.0"
+    "framer-motion": "12.43.0",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

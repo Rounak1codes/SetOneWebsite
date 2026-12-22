@@ -1,11 +1,23 @@
-import {cp, mkdir, readdir, writeFile} from 'node:fs/promises';
+import {cp, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 
 const output = new URL('./public/', import.meta.url);
 await mkdir(output, {recursive:true});
-for (const path of ['index.html', '404.html', 'style.css', 'phone.css', 'landing.css', 'assets', 'privacy', 'downloads']) {
+for (const path of ['index.html', '404.html', 'style.css', 'phone.css', 'landing.css', 'world.css', 'assets', 'privacy', 'downloads']) {
   await cp(new URL(path, import.meta.url), new URL(path, output), {recursive:true});
+}
+
+// Link previews need full web addresses. Vercel gives the site's own address at build time,
+// so nothing has to change here when the domain does. Local builds leave these tags out.
+const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+if (domain) {
+  const page = new URL('index.html', output);
+  const tags = `<link rel="canonical" href="https://${domain}/"><meta property="og:url" content="https://${domain}/">` +
+    `<meta property="og:image" content="https://${domain}/assets/link-preview.jpg"><meta property="og:image:width" content="1200">` +
+    '<meta property="og:image:height" content="630"><meta property="og:image:alt" content="The SetOne app standing on a day dial">';
+  const html = await readFile(page, 'utf8');
+  await writeFile(page, html.replace('</head>', tags + '</head>'));
 }
 
 const downloads = await readdir(new URL('./downloads/', import.meta.url));
@@ -18,7 +30,7 @@ if (!Number.isInteger(versionCode) || versionCode > 2_100_000_000) {
 await writeFile(new URL('downloads/latest.json', output), JSON.stringify({versionCode}) + '\n');
 
 await build({
-  entryPoints: ['scene.js', 'analytics.js'].map(path => fileURLToPath(new URL(path, import.meta.url))),
+  entryPoints: ['scene.js', 'world.js', 'analytics.js'].map(path => fileURLToPath(new URL(path, import.meta.url))),
   outdir: fileURLToPath(output),
   define: {
     'process.env.VERCEL_ENV': JSON.stringify(process.env.VERCEL_ENV ?? 'local'),
