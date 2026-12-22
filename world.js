@@ -1,9 +1,9 @@
 /* Real-time 3D scenes, loaded by scene.js after the page text. */
 import {
   ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry,
-  DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Shape,
-  ShapeGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  DirectionalLight, DoubleSide, ExtrudeGeometry, Group, HalfFloatType, LatheGeometry, LinearSRGBColorSpace, MathUtils, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, NoToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, Shape,
+  ShapeGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -17,14 +17,27 @@ const stacked = matchMedia('(max-width: 750px), (max-width: 1000px) and (orienta
 const narrow = () => stacked.matches;
 const pointer = {x:0, y:0};
 
+// The scenes are built in small steps. Between steps the browser gets to handle scrolling and taps.
+const breath = () => window.scheduler?.yield ? scheduler.yield() : new Promise(done => setTimeout(done));
+
 /* ---------- stage: one canvas, drawn only while visible and changing ---------- */
-function createStage(canvas, {environment, keyPower, zoom, offset}) {
-  const renderer = new WebGLRenderer({canvas, antialias:true, alpha:true});
+async function createStage(canvas, {environment, keyPower, zoom, offset}) {
+  // Opening the graphics context is slow, so it gets a step of its own.
+  await breath();
+  const context = canvas.getContext('webgl2', {alpha:true, antialias:true});
+  await breath();
+  const renderer = new WebGLRenderer({canvas, context: context || undefined, antialias:true, alpha:true});
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
+  // Reading back shader errors makes the page wait for the graphics chip.
+  renderer.debug.checkShaderErrors = false;
   const scene = new Scene();
+  await breath();
+  const room = new RoomEnvironment();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  await compileRoom(renderer, room, pmrem);
+  await breath();
+  scene.environment = pmrem.fromScene(room, .04).texture;
   scene.environmentIntensity = environment;
   pmrem.dispose();
   const camera = new PerspectiveCamera(30, 1, .1, 100);
@@ -42,13 +55,14 @@ function createStage(canvas, {environment, keyPower, zoom, offset}) {
   let baseZoom = 1;
   let ratio = Math.min(devicePixelRatio, 2);
   let visible = false;
+  let started = false;
   let last = 0;
   let slow = 0;
   let looking = {x:0, y:0};
 
   stage.wake = (ms = 250) => {
     stage.awakeUntil = Math.max(stage.awakeUntil, performance.now() + ms);
-    if (visible && !last) {
+    if (started && visible && !last) {
       last = performance.now();
       requestAnimationFrame(frame);
     }
@@ -87,6 +101,32 @@ function createStage(canvas, {environment, keyPower, zoom, offset}) {
     camera.lookAt(target);
   };
 
+  // Compiles the materials in the background and uploads the pictures one at a time, then starts drawing.
+  stage.start = async () => {
+    stage.resize();
+    await renderer.compileAsync(scene, camera);
+    const pictures = new Set();
+    scene.traverse(({material}) => material?.map && pictures.add(material.map));
+    for (const picture of pictures) {
+      await breath();
+      if (picture.image?.width) renderer.initTexture(picture);
+    }
+    await breath();
+    stage.update(1, 0);
+    // With nothing in view this draws only the shadows. The visible objects follow in the next step.
+    const {far} = camera;
+    camera.far = camera.near * 2;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+    camera.far = far;
+    camera.updateProjectionMatrix();
+    await breath();
+    started = true;
+    stage.update(1, 0);
+    renderer.render(scene, camera);
+    stage.wake();
+  };
+
   function frame(now) {
     // A frame's timestamp can be slightly older than the moment it was requested.
     const dt = clamp((now - last) / 1000, 0, .05);
@@ -120,7 +160,30 @@ function createStage(canvas, {environment, keyPower, zoom, offset}) {
   addEventListener('scroll', () => stage.wake(), {passive:true});
   if (finePointer && !reduced.matches) addEventListener('pointermove', () => stage.wake(), {passive:true});
   canvas.addEventListener('webglcontextlost', () => root.classList.remove('world3d'));
+  await breath();
   return stage;
+}
+// The lighting picture is drawn with these settings, so its shaders have to be compiled with them too.
+async function compileRoom(renderer, room, pmrem) {
+  // A dry run on an empty scene collects the generator's own materials without drawing with them.
+  const generator = pmrem._cubeMapGenerator;
+  const filters = new Set();
+  pmrem._cubeMapGenerator = {render:(target, level, filter) => filters.add(filter)};
+  pmrem.fromScene(new Scene(), .04).dispose();
+  pmrem._cubeMapGenerator = generator;
+  const everything = new Scene();
+  const cube = new BoxGeometry();
+  everything.add(room, ...[...filters].map(filter => new Mesh(cube, filter)));
+  const target = new WebGLRenderTarget(1, 1, {type:HalfFloatType, colorSpace:LinearSRGBColorSpace});
+  const {toneMapping} = renderer;
+  renderer.toneMapping = NoToneMapping;
+  renderer.setRenderTarget(target);
+  const compiled = renderer.compileAsync(everything, new PerspectiveCamera());
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = toneMapping;
+  await compiled;
+  everything.remove(room);
+  target.dispose();
 }
 if (finePointer && !reduced.matches) {
   addEventListener('pointermove', event => {
@@ -512,12 +575,12 @@ function nightLights(scene) {
   return [rim, cool];
 }
 
-function buildDay(canvas) {
+async function buildDay(canvas) {
   const DAY_ZOOM = {desktop:1.02, mobile:.51};
   const stageElement = canvas.parentElement;
   const day = stageElement.parentElement;
   const header = document.querySelector('header');
-  const stage = createStage(canvas, {environment:.5, keyPower:2.6, zoom:DAY_ZOOM, offset:.17});
+  const stage = await createStage(canvas, {environment:.5, keyPower:2.6, zoom:DAY_ZOOM, offset:.17});
   const {scene, key} = stage;
   const [rim, cool] = nightLights(scene);
   const load = loader(stage);
@@ -526,6 +589,7 @@ function buildDay(canvas) {
   ground.rotation.x = -Math.PI / 2;
   const dial = dialModel();
   scene.add(dial);
+  await breath();
 
   const pointerArm = new Group();
   pointerArm.rotation.y = NOW_ANGLE;
@@ -536,6 +600,7 @@ function buildDay(canvas) {
   now.rotation.x = -Math.PI / 2;
 
   const phone = phoneBody();
+  await breath();
   const chapterScreens = ['today', 'schedule', 'nutrition', 'study'].map(name => phoneScreen(stage, name));
   const under = screenFace(chapterScreens[0]);
   const over = screenFace(chapterScreens[1]);
@@ -547,7 +612,12 @@ function buildDay(canvas) {
   const heroPhone = {size:1.16, lean:-.06};
   const dayPhone = {size:1.04, lean:0};
 
-  const models = [trainingModel(), plannerModel(), mealModel(load('sample-lunch')), studyModel()];
+  const models = [];
+  for (const model of [trainingModel, plannerModel, () => mealModel(load('sample-lunch-small')), studyModel]) {
+    await breath();
+    models.push(model());
+  }
+  await breath();
   const arms = models.map((model, i) => {
     const arm = new Group();
     arm.rotation.y = -dialAngle(CHAPTER_HOURS[i]);
@@ -580,6 +650,7 @@ function buildDay(canvas) {
   const CLOCK_SPOT = new Vector3(Math.sin(NOW_ANGLE), 0, Math.cos(NOW_ANGLE)).multiplyScalar(3.62);
   const spot = new Vector3();
   let current = null;
+  // The still picture shows the same view, so the scene opens on it and the dial then turns once.
   let intro = reduced.matches ? 1 : 0;
   let shownChapter = -1;
   let shownLeave = -1;
@@ -618,8 +689,7 @@ function buildDay(canvas) {
     if (current === null) current = wanted;
     current += (wanted - current) * k;
     if (Math.abs(wanted - current) < .0005) current = wanted;
-    intro = Math.min(1, intro + dt / 1.7);
-    const settle = 1 - Math.pow(1 - intro, 4);
+    intro = Math.min(1, intro + dt / 2.8);
     const small = narrow();
 
     const wantedLeave = clamp(1 - insideSection.getBoundingClientRect().top / canvas.clientHeight, 0, 1);
@@ -636,15 +706,13 @@ function buildDay(canvas) {
     const from = Math.min(2, Math.floor(current));
     const blend = smoothstep(current - from, .22, .78);
     const hour = lerp(CHAPTER_HOURS[from], CHAPTER_HOURS[from + 1], blend);
-    dial.rotation.y = NOW_ANGLE + dialAngle(hour) - (1 - settle) * 2.4 + go * .9;
+    dial.rotation.y = NOW_ANGLE + dialAngle(hour) - (1 - smoothstep(intro, .2, 1)) * Math.PI * 2 + go * .9;
 
     const chapter = Math.round(current);
     let busy = intro < 1 || current !== wanted || night.leave !== wantedLeave;
     models.forEach((model, i) => {
       const near = clamp(1 - Math.abs(from + blend - i), 0, 1);
-      const arrive = clamp(intro * 1.8 - i * .2, 0, 1);
-      const pop = 1 - Math.pow(1 - arrive, 3) * Math.cos(arrive * 5);
-      model.scale.setScalar(Math.max(.001, lerp(.84, 1.06, near) * pop));
+      model.scale.setScalar(lerp(.84, 1.06, near));
       // Objects ride round like seats on a big wheel: they always face the visitor.
       const angle = dial.rotation.y + arms[i].rotation.y;
       model.rotation.y = Math.sin(angle) * .2 - angle;
@@ -669,8 +737,8 @@ function buildDay(canvas) {
     const leaving = from ? 1 : blend;
     const pose = name => lerp(heroPhone[name], dayPhone[name], leaving);
     phone.position.y = .2 + 1.46 * pose('size');
-    phone.rotation.set(pose('lean'), (1 - settle) * 1.4 + Math.sin(blend * Math.PI) * -.16, 0);
-    phone.scale.setScalar(Math.max(.001, settle * pose('size')));
+    phone.rotation.set(pose('lean'), Math.sin(blend * Math.PI) * -.16, 0);
+    phone.scale.setScalar(pose('size'));
     if (go) {
       phone.position.y = lerp(phone.position.y, 0, go);
       phone.rotation.x = lerp(phone.rotation.x, FOLDED.lean, go);
@@ -752,13 +820,14 @@ function buildDay(canvas) {
     if (narrow() && root.classList.contains('world3d') && index !== Math.max(0, shownChapter - 1)) showChapter(index, 'instant');
   });
   if (narrow() && chapterOf(location.hash) >= 0) showChapter(chapterOf(location.hash), 'instant');
+  await stage.start();
 }
 
 /* ---------- B: inside the app ---------- */
-function buildInside(canvas) {
+async function buildInside(canvas) {
   const section = insideSection;
   const items = [...insideList.children];
-  const stage = createStage(canvas, {environment:.4, keyPower:1.4, zoom:INSIDE_ZOOM, offset:INSIDE_OFFSET});
+  const stage = await createStage(canvas, {environment:.4, keyPower:1.4, zoom:INSIDE_ZOOM, offset:INSIDE_OFFSET});
   const {scene, key} = stage;
   const load = loader(stage);
   key.position.copy(INSIDE_KEY);
@@ -767,7 +836,9 @@ function buildInside(canvas) {
   const rig = new Group();
   scene.add(rig);
   const shade = new Color();
-  const layers = ['today', 'schedule', 'nutrition', 'activities', 'water', 'coach'].map((name, i) => {
+  const layers = [];
+  for (const [i, name] of ['today', 'schedule', 'nutrition', 'activities', 'water', 'coach'].entries()) {
+    await breath();
     // The first and last screens are whole phones: one comes from the dial, the other goes on to the demo.
     const whole = !i || i === 5;
     const layer = whole ? phoneBody() : new Group();
@@ -778,8 +849,8 @@ function buildInside(canvas) {
     layer.light = 1;
     layer.picture = face.picture;
     rig.add(layer);
-    return layer;
-  });
+    layers.push(layer);
+  }
   // Each name in the list becomes a button that scrolls to its screen.
   const STEPS = layers.length;
   // The last screenful of scrolling belongs to the handover to the demo.
@@ -934,30 +1005,27 @@ function buildInside(canvas) {
     stage.place(eye, target, k, 1 - flight);
     return busy;
   };
-  stage.resize();
-  stage.update(1);
-  stage.renderer.render(scene, stage.camera); // compile the materials now
+  await stage.start();
 }
 
 /* ---------- start ---------- */
 const fonts = Promise.all([document.fonts.load('700 20px Public'), document.fonts.load('italic 500 20px News')]);
-fonts.catch(() => {}).then(() => {
-  try {
-    buildDay(document.getElementById('day-canvas'));
-    // Prepare the second scene while the page is idle, so it does not interrupt scrolling.
-    const inside = document.getElementById('inside-canvas');
-    let built = false;
-    const build = () => {
-      if (built) return;
-      built = true;
-      near.disconnect();
-      buildInside(inside);
-    };
-    const near = new IntersectionObserver(([entry]) => entry.isIntersecting && build(), {rootMargin:'120% 0px'});
-    setTimeout(() => window.requestIdleCallback ? requestIdleCallback(build, {timeout:2000}) : build(), 2200);
-    near.observe(inside.parentElement);
-  } catch (error) {
-    root.classList.remove('world3d');
-    console.error('3D scene unavailable', error);
-  }
-});
+const failed = error => {
+  root.classList.remove('world3d');
+  console.error('3D scene unavailable', error);
+};
+fonts.catch(() => {}).then(async () => {
+  await buildDay(document.getElementById('day-canvas'));
+  // Prepare the second scene while the page is idle, so it does not interrupt scrolling.
+  const inside = document.getElementById('inside-canvas');
+  let built = false;
+  const build = () => {
+    if (built) return;
+    built = true;
+    near.disconnect();
+    buildInside(inside).catch(failed);
+  };
+  const near = new IntersectionObserver(([entry]) => entry.isIntersecting && build(), {rootMargin:'120% 0px'});
+  setTimeout(() => window.requestIdleCallback ? requestIdleCallback(build, {timeout:2000}) : build(), 2200);
+  near.observe(inside.parentElement);
+}).catch(failed);

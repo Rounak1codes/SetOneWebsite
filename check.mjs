@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 
 const child = spawn(process.execPath, [fileURLToPath(new URL('preview.mjs', import.meta.url)), '0'], {
   stdio: ['ignore','pipe','inherit'], windowsHide:true
@@ -11,7 +12,7 @@ try {
   const [message] = await once(child.stdout, 'data', {signal:AbortSignal.timeout(10000)});
   const base = new URL(String(message).trim().split(' ').at(-1));
   const pages = new Map();
-  const apkPath = '/downloads/SetOne-v27.apk';
+  const apkPath = '/downloads/SetOne-v28.apk';
   for (const [path, status] of [['/',200], ['/privacy/',200], ['/privacy/not-a-page',404]]) {
     const response = await fetch(new URL(path, base));
     assert.equal(response.status, status);
@@ -53,13 +54,40 @@ try {
   for (const path of ['/', '/privacy/']) {
     assert.ok(pages.get(path).includes('src="/analytics.js"'));
   }
+  const recoveryPage = await fetch(new URL('/auth/recovery/?code=demo-code', base));
+  assert.equal(recoveryPage.status, 200);
+  assert.equal(recoveryPage.headers.get('cache-control'), 'no-store');
+  const recoveryHtml = await recoveryPage.text();
+  assert.match(recoveryHtml, /<a id="open-setone" hidden>Open SetOne<\/a>/);
+  assert.doesNotMatch(recoveryHtml, /analytics/);
+  const bridgeResponse = await fetch(new URL('/auth/recovery/open-setone.js', base));
+  assert.equal(bridgeResponse.status, 200);
+  const bridge = await bridgeResponse.text();
+  for (const [search, userAgent, expectedLink] of [
+    ['?code=demo-code', 'Android', 'intent://auth/callback?code=demo-code#Intent;scheme=setone;package=com.setone.performance;end'],
+    ['?code=demo-code', 'iPhone', 'setone://auth/callback?code=demo-code'],
+    ['?code=demo-code&code=duplicate', 'Android', undefined],
+    ['?code=demo-code&error=access_denied', 'Android', undefined],
+  ]) {
+    const link = {hidden: true};
+    const status = {};
+    let cleaned;
+    runInNewContext(bridge, {
+      URLSearchParams, navigator: {userAgent},
+      window: {location: {search, pathname: '/auth/recovery/'}, history: {replaceState: (_state, _title, path) => { cleaned = path; }}},
+      document: {getElementById: id => id === 'open-setone' ? link : status},
+    });
+    assert.equal(cleaned, '/auth/recovery/');
+    assert.equal(link.href, expectedLink);
+    assert.equal(link.hidden, !expectedLink);
+  }
   const apk = await fetch(new URL(apkPath,base));
   assert.equal(apk.status, 200);
   assert.equal(apk.headers.get('content-type'), 'application/vnd.android.package-archive');
-  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v27.apk"');
+  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v28.apk"');
   const hash = createHash('sha256');
   for await (const chunk of apk.body) hash.update(chunk);
-  assert.equal(hash.digest('hex'), '962ae600796e25118d22bc00c1986ba83e5a7813479b72148a8f227fb39e2e8c');
+  assert.equal(hash.digest('hex'), '93b86c8c5c3633f061bd9a22793e126fcc7342ca03b71e638152956426fbd198');
   console.log('PASS: pages, internal links, fragments, local assets, privacy route, 404 page, response headers and preview HTTP behavior.');
   console.log('PASS: Android APK link, download headers and SHA-256.');
   if (process.argv.includes('--launch')) {

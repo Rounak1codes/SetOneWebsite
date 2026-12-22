@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f1eb"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Plan your day, log meals by photo, and stay on top of study reviews. Explore the SetOne Android screens or download the early-access app."><meta property="og:type" content="website"><meta property="og:site_name" content="SetOne"><meta property="og:title" content="Meals, tasks &amp; study. One timeline."><meta property="og:description" content="Plan around class, log meals from photos, and know what to review next. Android early access."><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="world.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><script defer src="/analytics.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a class="guide-nav" href="#field">How it works</a><a class="guide-nav" href="#questions">FAQ</a><a class="demo-nav" href="#demo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.3" r="3.4"/></svg>Live demo</a></nav></header><main id="main"><div class="day">
   <div class="day-stage" data-chapter="0">
-    <img class="stage-poster" src="assets/day-dial.webp" width="1100" height="900" alt="">
     <canvas id="day-canvas" aria-hidden="true"></canvas>
+    <img class="stage-poster" src="assets/day-dial.webp" srcset="assets/day-dial-small.webp 800w, assets/day-dial.webp 1200w" sizes="(max-width: 750px) 128vw, 118vh" width="1200" height="1022" alt="" fetchpriority="high">
     <nav class="contents" aria-label="How SetOne works">
       <a href="#today">Plan your day</a>
       <a href="#nutrition">Log a meal</a>
@@ -13,7 +13,7 @@
       <h1 id="intro"><span>Meals, tasks &amp; study.</span><br><em>One timeline.</em></h1>
       <p class="deck">Plan around class, log meals from photos, and know what to review next.</p>
       <div class="hero-actions">
-        <a class="cta" href="/downloads/SetOne-v27.apk" download>Download for Android <span aria-hidden="true">↓</span></a>
+        <a class="cta" href="/downloads/SetOne-v28.apk" download>Download for Android <span aria-hidden="true">↓</span></a>
         <a class="demo-link" href="#demo">Try Meal Snap <span aria-hidden="true">↗</span></a>
       </div>
       <p class="release-meta">Android 7.0+ <span aria-hidden="true">·</span> APK · 48 MB</p></div></section>
@@ -38,7 +38,7 @@
       <fieldset><legend>Compare the same sample lunch</legend><div class="choices"><label><input type="radio" name="meal-state" value="planned" checked><span>Planned</span></label><label><input type="radio" name="meal-state" value="logged"><span>Logged</span></label></div></fieldset>
     </div>
     <figure><div class="workbench" aria-hidden="true"><div class="meal-object">
-      <div class="plate meal-photo"><img src="assets/sample-lunch.webp" width="640" height="640" alt="" loading="lazy"></div>
+      <div class="plate meal-photo"><img src="assets/sample-lunch.webp" srcset="assets/sample-lunch-small.webp 420w, assets/sample-lunch.webp 640w" sizes="240px" width="640" height="640" alt="" loading="lazy"></div>
       <div class="meal-slip"><small>SETONE / LUNCH</small><b>Rice &amp; dal</b><div>12:00 <span>1 serving</span></div><hr><small>ADDED TO DAILY TOTAL</small><strong><span class="planned">0</span><span class="logged">480</span> <i>kcal</i></strong><em class="planned">PLANNED</em><em class="logged">LOGGED</em></div>
     </div></div><figcaption aria-live="polite" aria-atomic="true"><b>Sample meal</b><span class="planned">Planning this serving adds 0 kcal to the day.</span><span class="logged">Logging this sample serving adds 480 kcal.</span></figcaption></figure>
   </section>
@@ -93,7 +93,7 @@
             <h3 class="snap-title">Meal Snap</h3>
             <div class="snap-demo-body" id="snap-capture">
               <div class="snap-preview" id="snap-viewfinder">
-                <img src="assets/sample-lunch.webp" width="640" height="640" alt="Sample lunch of rice and lentil dal" draggable="false">
+                <img src="assets/sample-lunch.webp" srcset="assets/sample-lunch-small.webp 420w, assets/sample-lunch.webp 640w" sizes="240px" width="640" height="640" alt="Sample lunch of rice and lentil dal" draggable="false">
                 <span>Sample photo</span>
               </div>
               <h4>Rice &amp; dal</h4>
@@ -142,7 +142,7 @@
         </div>
         <div class="phone-page today-screen" id="today-demo" tabindex="-1" role="group" aria-label="Today, with example data">
           <div class="today-live">
-            <img src="assets/app-today-live-demo.webp" width="720" height="1536" alt="SetOne Today with cards for nutrition, weight, timetable, study, training, activities and water." draggable="false">
+            <img src="assets/app-today-live-demo.webp" srcset="assets/app-today-live-demo-small.webp 480w, assets/app-today-live-demo.webp 720w" sizes="230px" width="720" height="1536" alt="SetOne Today with cards for nutrition, weight, timetable, study, training, activities and water." draggable="false">
             <p class="live-kcal"><b id="today-kcal">740</b> kcal <span><i id="today-left">1,760</i> left</span></p>
             <div class="live-bar" aria-hidden="true"><i id="today-bar"></i></div>
             <p class="live-protein"><span class="sr">Protein </span><b id="today-protein">49</b> g</p>
@@ -167,8 +167,8 @@
   </dl>
 </section><section class="release" id="android" aria-labelledby="release-title">
   <div><p class="eyebrow">ANDROID RELEASE</p><h2 id="release-title">SetOne for Android.</h2>
-  <p id="release-status">Early access · Version 1.0.0 (build 27) · 48 MB · Android 7.0 and later.</p>
-  <a class="release-action" href="/downloads/SetOne-v27.apk" download>Download APK <span aria-hidden="true">↓</span></a></div>
+  <p id="release-status">Early access · Version 1.0.0 (build 28) · 48 MB · Android 7.0 and later.</p>
+  <a class="release-action" href="/downloads/SetOne-v28.apk" download>Download APK <span aria-hidden="true">↓</span></a></div>
   <div class="release-art" aria-hidden="true"><div class="icon-stack"><img src="assets/setone.png" width="96" height="96" alt=""></div></div>
 </section>
 <section class="questions" id="questions" aria-labelledby="questions-title">

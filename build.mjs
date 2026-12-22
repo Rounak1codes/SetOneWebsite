@@ -4,15 +4,29 @@ import {build} from 'esbuild';
 
 const output = new URL('./public/', import.meta.url);
 await mkdir(output, {recursive:true});
-for (const path of ['index.html', '404.html', 'style.css', 'phone.css', 'landing.css', 'world.css', 'assets', 'privacy', 'downloads']) {
+for (const path of ['index.html', '404.html', 'assets', 'privacy', 'downloads', 'auth']) {
   await cp(new URL(path, import.meta.url), new URL(path, output), {recursive:true});
 }
+
+// The landing page's four stylesheets become one small file, so the browser fetches one instead of four.
+const page = new URL('index.html', output);
+const links = /(?:<link rel="stylesheet" href="[^"]+">\s*)+/;
+const source = await readFile(page, 'utf8');
+const sheets = [...source.match(links)[0].matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+await writeFile(page, source.replace(links, '<link rel="stylesheet" href="site.css">\n'));
+const css = {bundle:true, minify:true, external:['*.woff2']};
+await build({
+  ...css,
+  stdin: {contents:sheets.map(sheet => `@import "./${sheet}";`).join('\n'), loader:'css', resolveDir:fileURLToPath(new URL('.', import.meta.url))},
+  outfile: fileURLToPath(new URL('site.css', output)),
+});
+// The privacy, recovery and 404 pages use only this one.
+await build({...css, entryPoints:[fileURLToPath(new URL('style.css', import.meta.url))], outfile:fileURLToPath(new URL('style.css', output))});
 
 // Link previews need full web addresses. Vercel gives the site's own address at build time,
 // so nothing has to change here when the domain does. Local builds leave these tags out.
 const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 if (domain) {
-  const page = new URL('index.html', output);
   const tags = `<link rel="canonical" href="https://${domain}/"><meta property="og:url" content="https://${domain}/">` +
     `<meta property="og:image" content="https://${domain}/assets/link-preview.jpg"><meta property="og:image:width" content="1200">` +
     '<meta property="og:image:height" content="630"><meta property="og:image:alt" content="The SetOne app standing on a day dial">';

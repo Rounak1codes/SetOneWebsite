@@ -1,15 +1,33 @@
 import {animate, inView, scroll, stagger} from 'framer-motion/dom';
 
-/* The 3D scenes load after the page. Without WebGL 2 the drawn objects and still images stay. */
+/* The 3D scenes load once the page itself is done. Until then, and without WebGL 2, still images stay. */
 const world = document.documentElement.classList;
-const probe = document.createElement('canvas').getContext('webgl2');
-if (probe && innerHeight >= 520) {
-  probe.getExtension('WEBGL_lose_context')?.loseContext();
+if ('WebGL2RenderingContext' in window && innerHeight >= 520) {
   world.add('world3d');
-  const script = document.createElement('script');
-  script.src = '/world.js';
-  script.onerror = () => world.remove('world3d');
-  document.head.append(script);
+  // Puts the still picture where world.js will draw the scene. Its frame is worked out the same way there.
+  const poster = document.querySelector('.day-stage .stage-poster');
+  const lead = document.querySelector('.hero .lead');
+  const upright = matchMedia('(max-width: 750px), (max-width: 1000px) and (orientation: portrait)');
+  new ResizeObserver((_, observer) => {
+    if (document.querySelector('#day-canvas.ready')) return observer.disconnect();
+    const {clientWidth:width, clientHeight:height} = poster.parentElement;
+    const top = lead.offsetTop + lead.offsetHeight;
+    const unit = Math.min(width, height * .46);
+    const fit = Math.min(1, (height - top) / (unit * 1.13));
+    // A transform, because moving it any other way counts as the page jumping.
+    poster.style.transform = upright.matches
+      ? `translateY(${(top + height) / 2 - .016 * unit * fit - poster.offsetTop}px) scale(${fit})`
+      : `scale(${Math.min(1, width / height / 1.6) ** 1.5})`;
+  }).observe(lead);
+  const start = () => {
+    const script = document.createElement('script');
+    script.src = '/world.js';
+    script.onerror = () => world.remove('world3d');
+    document.head.append(script);
+  };
+  const whenIdle = () => window.requestIdleCallback ? requestIdleCallback(start, {timeout:1500}) : setTimeout(start, 200);
+  if (document.readyState === 'complete') whenIdle();
+  else addEventListener('load', whenIdle, {once:true});
 }
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
