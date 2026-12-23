@@ -1,14 +1,33 @@
 # SetOne Website
 
-**Your day, well set.** The showcase site and interactive field guide for **SetOne**, an offline-first meal, schedule, and study planner available as an early-access Android APK.
+**Meals, tasks and study. One timeline.** This is the landing page for **SetOne**, an offline-first Android planner (early access) that fits flexible tasks around your classes, logs meals from photos and tells you what to review next.
 
-Website source originally published in [Rounak1codes/SetOneWebsite](https://github.com/Rounak1codes/SetOneWebsite).
+![Landing page hero: a 3D day dial with a phone showing the SetOne app](screenshots/hero.jpg)
+
+## Screenshots
+
+| Plan around class | Log lunch |
+|---|---|
+| ![Schedule chapter with the day dial at 09:00](screenshots/plan.jpg) | ![Nutrition chapter with a sample meal](screenshots/meal.jpg) |
+| **Time your next review** | **Take a look inside** |
+| ![Study and focus chapter with a review date](screenshots/study.jpg) | ![Stack of six app screens](screenshots/inside.jpg) |
+
+**Meal Snap demo** — try logging a sample lunch right in the browser.
+
+![Meal Snap demo](screenshots/demo.jpg)
+
+**On phones**
+
+<p>
+  <img src="screenshots/phone-hero.jpg" width="260" alt="Landing page on a phone">
+  <img src="screenshots/phone-plan.jpg" width="260" alt="A chapter on a phone with its control panel">
+</p>
+
+*All app screens show made-up demo data.*
 
 ## About
 
-This repository hosts the public landing page for SetOne. It uses semantic HTML, 3D CSS, local fonts and Framer Motion's DOM API for scroll reveals and transitions. The build bundles JavaScript locally with esbuild.
-
-Visitors can explore real Android screens with labeled demo data, then try the interactive scheduling, nutrition, and study field guide.
+A static site in semantic HTML and CSS, with three.js for the 3D scenes, Framer Motion's DOM API for scroll reveals and transitions, local fonts, and esbuild for the build.
 
 ## What's Inside
 
@@ -20,6 +39,8 @@ Visitors can explore real Android screens with labeled demo data, then try the i
 - **3D scenes:** `scene.js` loads `world.js` (three.js) for the day dial and the six-screen stack; `world.css` lays them out. Without WebGL 2, or if the scene fails, the page shows still images (`assets/day-dial.webp`, `assets/inside-app.webp`) instead. The stack hands over to the demo with `assets/demo-meal-snap.webp`, a picture of the demo phone's first screen; retake it if that screen changes.
 
 ## Run Locally
+
+The Android APK is not stored in this repository. The build stops without it, so first put a release file named `SetOne-v<number>.apk` in `downloads/` (`npm test` expects the exact current release).
 
 Install dependencies and start the loopback preview server:
 
