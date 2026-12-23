@@ -276,3 +276,42 @@ document.addEventListener('click', event => {
 // Browsers can restore an old serving choice on reload, so the numbers are read again.
 estimate();
 showStep('snap-capture');
+
+// The preview plays only the examples in the page. It never contacts an AI service.
+const coach = document.querySelector('.conversation');
+const prompts = [...coach.querySelectorAll('.prompts button')];
+const send = coach.querySelector('.coach-send');
+const back = coach.querySelector('.coach-name button');
+const home = coach.querySelector('.coach-home');
+const answer = coach.querySelector('.coach-answer');
+let selected = prompts[0];
+function selectPrompt(button) {
+  selected = button;
+  for (const prompt of prompts) prompt.setAttribute('aria-pressed', String(prompt === button));
+  send.firstElementChild.textContent = button.dataset.question;
+  send.setAttribute('aria-label', 'Show sample reply to “' + button.dataset.question + '”');
+}
+for (const prompt of prompts) {
+  prompt.disabled = false;
+  prompt.addEventListener('click', () => selectPrompt(prompt));
+}
+selectPrompt(selected);
+send.disabled = false;
+send.addEventListener('click', () => {
+  const [question, reply] = answer.querySelectorAll('p');
+  question.textContent = selected.dataset.question;
+  reply.textContent = selected.dataset.answer;
+  home.hidden = send.hidden = true;
+  answer.hidden = back.hidden = false;
+  answer.querySelector('h3').focus();
+});
+function resetCoach() {
+  answer.hidden = back.hidden = true;
+  home.hidden = send.hidden = false;
+  selected.focus();
+}
+back.addEventListener('click', resetCoach);
+answer.querySelector('button').addEventListener('click', resetCoach);
+coach.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !answer.hidden) resetCoach();
+});

@@ -31,7 +31,8 @@ A static site in semantic HTML and CSS, with three.js for the 3D scenes, Framer 
 
 ## What's Inside
 
-- **Meal Snap demo:** Scan the sample photo, adjust the serving, and confirm to see Today's calories, macros and progress bar update. The demo runs in the browser. Links to it (the header's **Live demo** button and **Try Meal Snap**) open with a short circle transition; with reduced motion they jump straight there.
+- **AI Coach preview:** Select one of four prompts and press the yellow arrow to see a sample response. The questions and answers are local examples in `index.html`. The preview makes no AI requests. The 3D phone uses the same prompt labels and icons.
+- **Meal Snap demo:** Scan the sample photo, adjust the serving, and confirm to see Today's calories, macros and progress bar update. The demo runs in the browser. Links to it (the header's **Meal Snap demo** button and **Try Meal Snap**) open with a short circle transition; with reduced motion they jump straight there.
 - **Take a look inside:** Scroll, or choose a name, to bring Today, Schedule, Nutrition, Activities, Water, or Coach to the front of the 3D stack.
 - **Interactive field guide:** Extend a fixed class to watch flexible tasks reflow around a pinned block, toggle a sample meal between planned and logged totals, and compare four spaced-review intervals (*Again*, *Hard*, *Good*, *Easy*).
 - **Progressive enhancement & accessibility:** Field guide chapter links and interactive radio controls work without JavaScript in browsers supporting CSS `:has()`; the Meal Snap demo then shows the Today screen. Respects `prefers-reduced-motion`, switching phone screens immediately.

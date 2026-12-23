@@ -196,7 +196,7 @@ footer {
 }
 footer a:focus-visible { outline-color: var(--yellow); }
 
-@media (max-width: 600px) {
+@media (max-width: 740px) {
   header { min-height: 66px; }
   header nav { gap: 9px; }
   header .guide-nav { display: none; }

@@ -53,7 +53,7 @@ async function createStage(canvas, {environment, keyPower, zoom, offset}) {
 
   const stage = {renderer, scene, camera, key, canvas, awakeUntil:0, update:() => false};
   let baseZoom = 1;
-  let ratio = Math.min(devicePixelRatio, 2);
+  let ratio = Math.min(devicePixelRatio, navigator.deviceMemory <= 4 ? 1.5 : 2);
   let visible = false;
   let started = false;
   let last = 0;
@@ -269,9 +269,64 @@ const SCREENS = {
   nutrition: {file:'app-nutrition-cropped', skip:[104, 232]},
   activities: {file:'app-activities-demo', skip:[510, 694]},
   water: {file:'app-water-cropped', skip:[1350, 1536]},
-  coach: {file:'app-coach-cropped', skip:[1120, 1306]},
   study: {file:'app-study-demo', skip:[0, 0]}, // already drawn at this height
 };
+// Share the interactive preview's icons and prompt labels with the 3D phone.
+function drawCoach(c) {
+  const ink = '#f6f2e8', muted = '#bdb6aa', gold = '#f4e04d';
+  const label = (s,x,y,size,color=ink,weight=400,serif=false,align='left') =>
+    text(c,s,x,y,size,{color,weight,serif,align});
+  const panel = (x,y,w,h,r,color) => {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(x,y,w,h,r);
+    else c.rect(x,y,w,h);
+    c.fillStyle = color;
+    c.fill();
+  };
+  const icon = (element,x,y,color) => {
+    c.save();
+    c.translate(x,y);
+    c.scale(1.8,1.8);
+    c.lineWidth = 1.8;
+    c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = color;
+    c.stroke(new Path2D(element.querySelector('path').getAttribute('d')));
+    c.restore();
+  };
+  const bg = c.createRadialGradient(600,0,0,600,0,1120);
+  bg.addColorStop(0,'#493b22');
+  bg.addColorStop(1,'#191714');
+  c.fillStyle = bg;
+  c.fillRect(0,0,720,1350);
+  label('‹',46,60,52);
+  label('Coach',360,40,34,ink,500,true,'center');
+  label('You approve every change',360,77,24,muted,400,false,'center');
+  c.drawImage(document.querySelector('.coach-logo img'),28,125,76,76);
+  panel(74,170,42,42,21,gold);
+  icon(document.querySelector('.coach-logo'),73,169,'#191714');
+  label('Hi, I’m Coach.',28,261,48,ink,500,true);
+  label('Ask about your day, meals, study or training. I’ll suggest',28,311,24,muted);
+  label('changes and you decide what gets saved.',28,344,24,muted);
+  label('Try asking',28,408,32,ink,500,true);
+  panel(20,430,680,376,28,'#1e1c1a');
+  const prompts = document.querySelectorAll('.prompts button');
+  prompts.forEach((button,i) => {
+    const y = 430 + i * 94;
+    const svg = button.querySelector('svg');
+    const style = getComputedStyle(svg);
+    if (i) panel(25,y,670,1,0,'#393531');
+    panel(40,y+22,50,50,14,style.backgroundColor);
+    icon(svg,43,y+25,style.color);
+    label(button.querySelector('b').textContent,108,y+42,26,ink,700);
+    label(button.querySelector('span').lastChild.textContent,108,y+74,24,muted);
+    label('↑',660,y+55,26,muted);
+  });
+  panel(18,1228,684,82,41,'#35332e');
+  label(prompts[0].dataset.question,40,1278,26);
+  panel(628,1236,66,66,33,gold);
+  label('↑',661,1280,33,'#171612',500,false,'center');
+  panel(288,1330,144,6,3,ink);
+}
 function phoneScreen(stage, name) {
   const canvas = document.createElement('canvas');
   canvas.width = 720;
@@ -279,9 +334,13 @@ function phoneScreen(stage, name) {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
+  if (name === 'coach') {
+    drawCoach(canvas.getContext('2d'));
+    return texture;
+  }
   const image = new Image();
   image.onload = () => {
-    const [from, to] = SCREENS[name].skip;
+    const [from, to] = screen.skip;
     const scale = canvas.height / (image.height - (to - from));
     const seam = Math.round(from * scale);
     const c = canvas.getContext('2d');
@@ -290,7 +349,8 @@ function phoneScreen(stage, name) {
     texture.needsUpdate = true;
     stage.wake();
   };
-  image.src = `/assets/${SCREENS[name].file}.webp`;
+  const screen = SCREENS[name];
+  image.src = `/assets/${screen.file}.webp`;
   return texture;
 }
 
@@ -514,11 +574,16 @@ function trainingModel() {
   weight.rotation.y = .45;
   group.add(weight);
   const lying = mesh => { mesh.rotation.z = Math.PI / 2; return mesh; };
-  const steel = material(0xb9b4a8, .22, .95);
+  const steel = material(0xc6c4be, .29, .85);
+  const rubber = material(0x292825, .63);
+  const brass = material(0xe8c74c, .34, .48);
+  // Rounded shoulders catch the light along the edge of each weight plate.
+  const plate = new LatheGeometry([[0,-.12],[.33,-.12],[.355,-.11],[.37,-.085],
+    [.37,.085],[.355,.11],[.33,.12],[0,.12]].map(([r,y]) => new Vector2(r,y)), 48);
   lying(add(weight, new CylinderGeometry(.075, .075, 1, 40), steel));
   for (const side of [-1, 1]) {
-    lying(add(weight, new CylinderGeometry(.37, .37, .24, 6), material(0x33312a, .5), side * .5));
-    lying(add(weight, new CylinderGeometry(.27, .27, .16, 6), material(0xf4e04d, .45), side * .69));
+    lying(add(weight, plate, rubber, side * .5));
+    lying(add(weight, new CylinderGeometry(.26, .26, .16, 48), brass, side * .69));
     lying(add(weight, new CylinderGeometry(.1, .1, .04, 32), steel, side * .785));
   }
   group.tick = () => false;
@@ -668,13 +733,14 @@ async function buildDay(canvas) {
     header.classList.toggle('dusk', dusk > .5);
   };
 
-  // On phones the text panel stays pinned while the page scrolls one screen per chapter.
+  // Keep navigation and the pinned panel in sync as the viewport changes.
+  const chapterTravel = () => (field.offsetHeight - panel.offsetHeight) / 2.5;
   const pinnedTop = () => stageElement.clientHeight - panel.offsetHeight;
   function scrollTarget() {
     if (narrow()) {
       const past = pinnedTop() - field.getBoundingClientRect().top;
       if (past < 0) return Math.max(0, 1 + past / (hero.offsetHeight + hero.offsetTop - pinnedTop()));
-      return Math.min(3, 1 + past / stageElement.clientHeight);
+      return Math.min(3, 1 + past / chapterTravel());
     }
     const line = innerHeight / 2;
     const centres = marks.map(mark => { const box = mark.getBoundingClientRect(); return box.top + box.height / 2; });
@@ -738,9 +804,10 @@ async function buildDay(canvas) {
     over.visible = over.picture.material.opacity > 0;
     const leaving = from ? 1 : blend;
     const pose = name => lerp(heroPhone[name], dayPhone[name], leaving);
-    phone.position.y = .2 + 1.46 * pose('size');
+    const phoneSize = pose('size') * (small ? 1.07 : 1);
+    phone.position.y = .2 + 1.46 * phoneSize;
     phone.rotation.set(pose('lean'), Math.sin(blend * Math.PI) * -.16, 0);
-    phone.scale.setScalar(pose('size'));
+    phone.scale.setScalar(phoneSize);
     if (go) {
       phone.position.y = lerp(phone.position.y, 0, go);
       phone.rotation.x = lerp(phone.rotation.x, FOLDED.lean, go);
@@ -806,7 +873,7 @@ async function buildDay(canvas) {
 
   // The pinned phone panel has no scroll position of its own for each chapter, so work it out.
   const showChapter = (index, behavior) => {
-    const top = scrollY + field.getBoundingClientRect().top - pinnedTop() + index * stageElement.clientHeight;
+    const top = scrollY + field.getBoundingClientRect().top - pinnedTop() + index * chapterTravel();
     scrollTo({top:top + 2, behavior});
   };
   const chapterOf = hash => hash === '#field' ? 0 : spreads.findIndex(spread => '#' + spread.id === hash);

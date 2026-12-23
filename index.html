@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f1eb"><title>SetOne — Meal &amp; schedule planner</title><meta name="description" content="Plan your day, log meals by photo, and stay on top of study reviews. Explore the SetOne Android screens or download the early-access app."><meta property="og:type" content="website"><meta property="og:site_name" content="SetOne"><meta property="og:title" content="Meals, tasks &amp; study. One timeline."><meta property="og:description" content="Plan around class, log meals from photos, and know what to review next. Android early access."><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="world.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><script defer src="/analytics.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a class="guide-nav" href="#field">How it works</a><a class="guide-nav" href="#questions">FAQ</a><a class="demo-nav" href="#demo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.3" r="3.4"/></svg>Live demo</a><details class="phone-menu"><summary>Menu</summary><div><a href="#field">How it works</a><a href="#questions">FAQ</a></div></details></nav></header><main id="main"><div class="day">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f1eb"><title>SetOne — AI Coach, Meal Snap &amp; daily planner</title><meta name="description" content="Chat with Coach to plan your day. Estimate calories and macros from a photo with Meal Snap. Explore both features in SetOne for Android."><meta property="og:type" content="website"><meta property="og:site_name" content="SetOne"><meta property="og:title" content="Meals, tasks &amp; study. One timeline."><meta property="og:description" content="Ask Coach to plan around class and use Meal Snap to estimate calories from a photo. Built into SetOne for Android."><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="world.css"><script defer src="scene.js"></script><link rel="icon" href="assets/setone.png"><script defer src="/analytics.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="./index.html"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><nav aria-label="Primary"><a class="guide-nav" href="#coach">AI Coach</a><a class="guide-nav" href="#field">Features</a><a class="guide-nav" href="#android">Download</a><a class="guide-nav" href="#questions">FAQ</a><a class="demo-nav" href="#demo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.3" r="3.4"/></svg><span>Meal Snap<span class="demo-extra"> demo</span></span></a><details class="phone-menu"><summary>Menu</summary><div><a href="#coach">AI Coach</a><a href="#demo">Meal Snap</a><a href="#today">Plan your day</a><a href="#nutrition">Log a meal</a><a href="#study">Study reviews</a><a href="#android">Download</a><a href="#questions">FAQ</a></div></details></nav></header><main id="main"><div class="day">
   <div class="day-stage" data-chapter="0">
     <canvas id="day-canvas" aria-hidden="true"></canvas>
     <img class="stage-poster" src="assets/day-dial.webp" srcset="assets/day-dial-small.webp 800w, assets/day-dial.webp 1200w" sizes="(max-width: 750px) 128vw, 118vh" width="1200" height="1022" alt="" fetchpriority="high">
@@ -11,7 +11,7 @@
   </div>
   <section class="hero" aria-labelledby="intro"><div class="lead"><p class="hero-label"><span aria-hidden="true"></span> Android early access</p>
       <h1 id="intro"><span>Meals, tasks &amp; study.</span><br><em>One timeline.</em></h1>
-      <p class="deck">Plan around class, log meals from photos, and know what to review next.</p>
+      <p class="deck">Chat with <a href="#coach">AI Coach</a> to plan around class. Snap a meal to estimate calories and macros.</p>
       <div class="hero-actions">
         <a class="cta" href="/downloads/SetOne-v28.apk" download>Download for Android <span aria-hidden="true">↓</span></a>
         <a class="demo-link" href="#demo">Try Meal Snap <span aria-hidden="true">↗</span></a>
@@ -34,7 +34,7 @@
   </section>
   <section class="spread meal-spread" id="nutrition" aria-labelledby="meal-title">
     <div class="story"><p class="eyebrow"><i></i>12:00 &nbsp;/&nbsp; NUTRITION</p><h2 id="meal-title">Log lunch.</h2>
-      <p>Put a meal on the timeline before you eat. When lunch arrives, adjust the portions and log it. Only confirmed meals count toward your daily totals.</p>
+      <p>Meal Snap estimates calories, protein, carbs and fat from a photo. Adjust the serving and confirm to update your day.</p>
       <fieldset><legend>Compare the same sample lunch</legend><div class="choices"><label><input type="radio" name="meal-state" value="planned" checked><span>Planned</span></label><label><input type="radio" name="meal-state" value="logged"><span>Logged</span></label></div></fieldset>
     </div>
     <figure><div class="workbench" aria-hidden="true"><div class="meal-object">
@@ -66,17 +66,17 @@
         <li><h3>Nutrition</h3><p>Only confirmed meals count toward your daily totals.</p></li>
         <li><h3>Activities</h3><p>Track a walk, jog, run or hike. Routes are saved on your device.</p></li>
         <li><h3>Water</h3><p>Log a drink in one tap and see what is left of your goal.</p></li>
-        <li><h3>Coach</h3><p>Ask about your day, meals, study or training. You approve every change.</p></li>
+        <li><h3>Coach</h3><p>Chat with your AI coach about meals, study and training. You choose what gets saved.</p></li>
       </ol>
     </div>
   </div>
 </section>
 <section class="demo" id="demo" aria-labelledby="demo-title">
   <div class="demo-copy">
-    <h2 id="demo-title">Try it yourself.</h2>
-    <p class="demo-lead">Log a sample lunch and watch your day update.</p>
+    <h2 id="demo-title">Meal Snap</h2>
+    <p class="demo-lead">Turn a photo into a calorie and macro estimate. Try it with our sample lunch, no camera needed.</p>
     <ol class="demo-steps">
-      <li><b>Scan</b> <span>Take a photo of the plate.</span></li>
+      <li><b>Scan</b> <span>Scan the sample photo.</span></li>
       <li><b>Check</b> <span>Set how much you ate.</span></li>
       <li><b>Log</b> <span>Only a confirmed meal counts.</span></li>
       <li><b>Today</b> <span>Your totals are up to date.</span></li>
@@ -154,6 +154,49 @@
     </div>
   </div>
 </section>
+<section id="coach" class="coach" aria-labelledby="coach-title">
+  <div class="coach-copy">
+    <p class="eyebrow">SETONE CHAT</p>
+    <h2 id="coach-title">Meet your<br> AI Coach.</h2>
+    <p>Ask when to study, how much protein you’ve logged or where a workout fits. Coach uses your planner to suggest a next step. You decide what gets saved.</p>
+    <p class="coach-guide">Sample chat · Choose a prompt, then tap the yellow arrow to see a reply.</p><a href="#demo">Try Meal Snap <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="conversation" role="group" aria-label="Coach sample chat">
+    <div class="coach-name"><button type="button" aria-label="Back to Coach questions" hidden>‹</button><strong>Coach</strong>You approve every change</div>
+    <div class="coach-body">
+      <div class="coach-logo"><img src="assets/setone.png" alt="" width="46" height="46"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18a9 9 0 1 1 4 2l-6 1zM8 12h.2m3.8 0h.2m3.8 0h.2"/></svg></div>
+      <div class="coach-home">
+        <h3>Hi, I’m Coach.</h3>
+        <p>Ask about your day, meals, study or training. I’ll suggest changes and you decide what gets saved.</p>
+        <h4>Try asking</h4>
+        <div class="prompts">
+          <button type="button" data-question="What’s on my schedule today?" data-answer="Design studio starts at 9 am, followed by sketch review at 10. You have a team check-in at 1 pm and biology at 3." disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2v5m10-5v5M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 14h.2M12 14h.2M16 14h.2M8 18h.2M12 18h.2"/></svg>
+            <span><b>Plan my day</b>See what’s on today</span>
+          </button>
+          <button type="button" data-question="When can I fit in a workout?" data-answer="Your check-in ends at 1:30 pm. You could train from 2 to 2:30 and still have half an hour before biology." disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 14l6-6m-4 8 6-6M2 15l7 7 3-3-7-7zM12 5l7 7 3-3-7-7zM4 18l-2 2 2 2 2-2M18 4l2-2 2 2-2 2"/></svg>
+            <span><b>Plan a workout</b>Train around your day</span>
+          </button>
+          <button type="button" data-question="How much protein have I logged?" data-answer="You logged 49 g at breakfast and an estimated 18 g from rice and dal at lunch. That brings you to 67 g today." disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5M8 17V9m4 8V7m4 10v-4"/></svg>
+            <span><b>Check protein</b>Review today’s intake</span>
+          </button>
+          <button type="button" data-question="Can you log rice and dal for lunch?" data-answer="For 160 g of rice and 180 g of dal, I estimate 480 calories and 18 g of protein. Does that serving look right?" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 21 9 9M3 21 15 9m-5 1C4 13-1 3 3 2c4-1 9 4 7 8ZM18 2l-5 5 4 4 5-5m-7 3 5-5"/></svg>
+            <span><b>Log a meal</b>Start with an example</span>
+          </button>
+        </div>
+      </div>
+      <div class="coach-answer" hidden>
+        <h3 tabindex="-1">Sample chat</h3>
+        <p></p><p></p>
+        <button type="button">Try another question</button>
+      </div>
+    </div>
+    <button class="coach-send" type="button" disabled><span aria-live="polite">What’s on my schedule today?</span><span aria-hidden="true">↑</span></button>
+  </div>
+</section>
 <section class="notes" id="features" aria-labelledby="features-title">
   <img class="features-photo" src="assets/setone-lifestyle.webp" width="1600" height="900" alt="" loading="lazy">
   <div class="features-copy">
@@ -176,8 +219,9 @@
   <div class="answers">
     <details><summary>How do I install the APK?</summary><p>Download the APK on your Android phone, then open the file. If Android asks, allow installs from the app that opened the file. Follow the installation prompts and turn that permission off afterward.</p></details>
     <details><summary>Can I plan my day offline?</summary><p>Choose <b>Use on this phone</b> to keep a local planner. You can schedule tasks, log meals manually and reuse saved meals offline. Signing in opens a separate synced planner.</p></details>
-    <details><summary>What happens to a Meal Snap photo?</summary><p>With a signed-in adult account and your own AI provider key, SetOne sends a resized photo to the provider through its server. Review the estimated items and portions before saving. <a href="privacy/index.html#online-features">Read about online features</a>.</p></details>
+    <details><summary>How do I start using AI Coach and Meal Snap?</summary><p>Sign in to SetOne with an adult account and connect to the internet. Both features are built into SetOne. There’s no separate AI account or setup. The website previews use sample data.</p></details>
+    <details><summary>What happens to a Meal Snap photo?</summary><p>When you use Meal Snap in the app, SetOne sends a resized photo through its server to an AI provider. Review the estimated items and portions before saving. <a href="privacy/index.html#online-features">Read about online features</a>.</p></details>
     <details><summary>How do I export or delete my data?</summary><p>To export, open Settings, then Privacy and data, and choose <b>Export your data</b>. To delete a cloud account, sign in while online and open Account in Settings. <a href="privacy/index.html#your-choices-and-rights">See the full deletion instructions</a>.</p></details>
   </div>
 </section>
-</div></main><footer><a class="brand" href="#main"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><div><a href="privacy/index.html">Privacy policy</a><a href="privacy/index.html#your-choices-and-rights">Delete your account</a></div></footer></body></html>
+</div></main><footer><a class="brand" href="#main"><img src="assets/setone.png" alt="" width="36" height="36">SetOne</a><div class="footer-links"><a href="#coach">AI Coach</a><a href="#demo">Meal Snap</a><a href="#questions">Help &amp; FAQ</a><a href="privacy/index.html">Privacy policy</a><a href="privacy/index.html#your-choices-and-rights">Delete your account</a></div><small>© 2026 SetOne</small></footer></body></html>
