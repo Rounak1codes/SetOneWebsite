@@ -188,7 +188,7 @@ header.over-night::after { opacity: 1; }
 .layers button:hover { color: #f3f0e8; }
 .layers button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .layers p { max-width: 38ch; margin: 4px 0 0; color: #c9c2b5; }
-.world3d .layers h3 { color: #928b7f; transition: color .35s ease; }
+.world3d .layers h3 { color: #b5ada0; transition: color .35s ease; }
 .world3d .layers p { display: grid; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .35s ease, max-height .35s ease; }
 .world3d .layers .on h3 { color: #f4e04d; }
 .world3d .layers .on:nth-child(3) h3 { color: #ffa552; }
@@ -306,6 +306,19 @@ main .demo {
   .demo-steps b { font-size: 14px; }
   .demo-steps li span { display: none; }
   .demo-restart { grid-area: 2 / 2; margin: 0 0 8px; }
+}
+/* Upright tablets: the panel splits into text and controls, which leaves the scene more height. */
+@media (min-width: 700px) and (max-width: 1000px) and (orientation: portrait) {
+  .day-stage .stage-poster { height: min(60vh, 90vw); height: min(60svh, 90vw); }
+  .world3d .day { --panel: 230px; }
+  .world3d .chapters .spread {
+    display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: repeat(3, auto) 1fr; column-gap: 48px; padding-top: 28px;
+  }
+  .world3d .chapters .story { display: contents; }
+  .world3d .chapters .story > :is(.eyebrow, h2, p) { grid-column: 1; }
+  .world3d .chapters .story > p:not(.eyebrow) { grid-row: 3 / 5; }
+  .world3d .chapters .story fieldset { grid-area: 1 / 2 / 4 / 3; margin-top: 0; }
+  .world3d .chapters figure, .world3d .chapters .meal-spread figure { grid-area: 4 / 2; }
 }
 @media (max-width: 350px) {
   .chapters .story h2 { font-size: 26px; }

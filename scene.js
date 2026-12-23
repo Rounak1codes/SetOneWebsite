@@ -61,6 +61,17 @@ if (!reducedMotion.matches) {
     {target:document.querySelector('.phone-stage'), offset:['start end', 'center center']});
 }
 
+/* The phone menu closes after a choice, a tap elsewhere or Escape. */
+const phoneMenu = document.querySelector('.phone-menu');
+document.addEventListener('click', event => {
+  if (event.target.closest('.phone-menu a') || !phoneMenu.contains(event.target)) phoneMenu.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !phoneMenu.open) return;
+  phoneMenu.open = false;
+  phoneMenu.querySelector('summary').focus();
+});
+
 /* The header takes the colour of the section passing under it. */
 const header = document.querySelector('header');
 for (const name of ['day', 'night']) {

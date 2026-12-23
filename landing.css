@@ -26,6 +26,7 @@ header .demo-nav {
 }
 header .demo-nav svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 header .demo-nav:hover, .demo-link:hover { background: #f7efc6; text-decoration: none; }
+.phone-menu { display: none; }
 .skip:focus { color: var(--text); }
 a:focus-visible, button:focus-visible { outline-color: #685810; }
 
@@ -179,10 +180,12 @@ a:focus-visible, button:focus-visible { outline-color: #685810; }
   background: #1f1d19;
   color: #f3f0e8;
 }
-.release .eyebrow { color: #f4e04d; font-weight: 700; }
+.release .eyebrow { color: #f4e04d; font-size: 14px; font-weight: 700; }
 .release-action { border-radius: 999px; background: #f4e04d; color: #191815; font-weight: 700; }
 .release-action:hover { background: #fff08a; text-decoration: none; }
 .questions { padding-inline: clamp(0px, 3vw, 48px); }
+/* Makes the link easier to tap without moving the lines around it. */
+.answers p a { padding-block: 12px; }
 .answers details, .answers details:last-child { border-color: #39352d; }
 footer {
   width: 100%;
@@ -197,6 +200,20 @@ footer a:focus-visible { outline-color: var(--yellow); }
   header { min-height: 66px; }
   header nav { gap: 9px; }
   header .guide-nav { display: none; }
+  .phone-menu { position: relative; display: block; }
+  .phone-menu summary {
+    display: flex; align-items: center; min-height: 48px; padding: 0 13px; border: 1px solid currentColor; border-radius: 999px;
+    font-size: 13px; font-weight: 700; list-style: none; cursor: pointer;
+  }
+  .phone-menu summary::-webkit-details-marker { display: none; }
+  .phone-menu summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .phone-menu[open] summary { background: var(--white); color: var(--graphite); }
+  .phone-menu div {
+    position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 0; min-width: 184px; padding: 6px;
+    border-radius: 16px; background: var(--white); color: var(--graphite); box-shadow: 0 10px 30px #3b31122e;
+  }
+  .phone-menu div a { padding: 0 14px; border-radius: 10px; font-size: 16px; font-weight: 600; }
+  .phone-menu div a:hover { background: #f3f0e3; text-decoration: none; }
   header .demo-nav { font-size: 13px; padding-inline: 13px; }
   .hero .cta, .demo-link { font-size: 12px; padding-inline: 12px; gap: 8px; }
   .spread .workbench { height: 223px; }

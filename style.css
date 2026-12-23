@@ -7,7 +7,7 @@ h2{margin:0}dd{color:#bcb6aa;font-size:15px;line-height:1.6;margin:3px 0}.notes{
 @media(max-width:370px){.lead h1{font-size:59px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-.policy{max-width:800px;padding:48px 0}.policy h1{font-size:clamp(52px,8vw,84px);line-height:1}.policy h2,.policy h3{margin-top:34px}.policy a{text-decoration:underline}.policy a:hover{color:var(--yellow)}.policy th,.policy td{text-align:left;padding:8px;border:1px solid var(--line)}.policy table{border-collapse:collapse;font-size:clamp(12px,2.5vw,16px)}.policy ul{padding-left:20px}.policy li{margin:7px 0}
+.policy{max-width:800px;padding:48px 0}.policy h1{font-size:clamp(52px,8vw,84px);line-height:1}.policy h2,.policy h3{margin-top:34px}.policy a{text-decoration:underline;padding-block:12px}.policy .links a{display:inline-block}.policy a:hover{color:var(--yellow)}.policy th,.policy td{text-align:left;padding:8px;border:1px solid var(--line)}.policy table{border-collapse:collapse;font-size:clamp(12px,2.5vw,16px)}.policy ul{padding-left:20px}.policy li{margin:7px 0}
 .brand img{display:block;border-radius:9px}
 @media(max-width:650px){.lead h1 br{display:initial}.lead h1 em:before{content:none}.lead h1{line-height:.93}}
 

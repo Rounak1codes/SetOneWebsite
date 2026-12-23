@@ -90,7 +90,9 @@ async function createStage(canvas, {environment, keyPower, zoom, offset}) {
   stage.between = (top, bottom, size, drop) => {
     const height = canvas.clientHeight;
     const unit = Math.min(canvas.clientWidth, height * .46);
-    const fit = Math.min(1, (bottom - top) / (unit * size));
+    // Tablets have width to spare, so the scene may grow there.
+    const widest = Math.max(1, canvas.clientWidth * .9 / unit);
+    const fit = Math.min(widest, (bottom - top) / (unit * size));
     return {fit, shift:((top + bottom) / 2 - drop * unit * fit) / height - .5};
   };
   // `sway` is how far the camera follows the pointer.
