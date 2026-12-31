@@ -1,4 +1,8 @@
-import {animate, inView, scroll, stagger} from 'framer-motion/dom';
+import {gsap} from 'gsap';
+import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import {SplitText} from 'gsap/SplitText';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /* The 3D scenes load once the page itself is done. Until then, and without WebGL 2, still images stay. */
 const world = document.documentElement.classList;
@@ -32,33 +36,61 @@ if ('WebGL2RenderingContext' in window && innerHeight >= 520) {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const ease = [.22, 1, .36, 1];
-const reveal = (target, {distance = 18, duration = .62, delay = 0} = {}) => {
+const ease = 'power4.out';
+const reveal = (target, {distance = 18, duration = .62, stagger = 0} = {}) => {
   if (reducedMotion.matches) return;
-  animate(target, {opacity:[.55, 1], transform:[`translateY(${distance}px)`, 'translateY(0px)']}, {duration, delay, ease});
+  gsap.fromTo(target, {opacity:.55, y:distance}, {opacity:1, y:0, duration, stagger, ease, clearProps:'opacity,transform'});
+};
+
+/* Headline words rise from behind a clipped edge. The plain heading comes back once they have landed. */
+const riseWords = (heading, vars) => {
+  const split = SplitText.create(heading, {type:'words', mask:'words', wordsClass:'word', aria:'none'});
+  return gsap.from(split.words, {yPercent:115, rotation:4, transformOrigin:'0% 100%', duration:.95, stagger:.055, ease,
+    onComplete:() => split.revert(), ...vars});
 };
 
 if (!reducedMotion.matches) {
-  reveal('.lead > *', {distance:12, delay:stagger(.06)});
-  // Each group below the first screen waits lower down, then its parts settle in one after another.
-  const spring = {type:'spring', visualDuration:.55, bounce:.18};
-  for (const selector of ['.demo-copy', '.features-copy', '.notes dl', '.release > div:first-child', '.answers']) {
-    const group = document.querySelector(selector);
-    if (group.getBoundingClientRect().top < innerHeight) continue;
-    const parts = [...group.children].filter(part => !part.matches('.sr'));
-    for (const part of parts) {
-      part.style.opacity = 0;
-      part.style.transform = 'translateY(34px)';
-    }
-    inView(group, () => {
-      const delay = stagger(.07);
-      animate(parts, {opacity:[0, 1]}, {duration:.35, ease:'easeOut', delay});
-      animate(parts, {transform:['translateY(34px)', 'translateY(0px)']}, {...spring, delay});
-    }, {margin:'0px 0px -14% 0px'});
+  // If the page has already been painted, hiding the headline to bring it in again would be a flash.
+  if (performance.getEntriesByName('first-contentful-paint').length) reveal('.lead > *', {distance:12, stagger:.06});
+  else {
+    reveal('.lead > :not(h1)', {distance:12, stagger:.06});
+    riseWords('#intro', {delay:.08});
+    // The yellow marker is drawn under the second line after its words arrive.
+    gsap.fromTo('#intro em', {backgroundRepeat:'no-repeat', backgroundSize:'0% 100%'},
+      {backgroundSize:'100% 100%', duration:.8, delay:.75, ease:'power3.inOut', clearProps:'backgroundSize,backgroundRepeat'});
   }
-  // The phone is tied to the scroll itself: it rises, grows and straightens as it arrives.
-  scroll(animate('.handset', {transform:['translateY(110px) scale(.86) rotate(7deg)', 'translateY(0px) scale(1) rotate(0deg)']}, {ease}),
-    {target:document.querySelector('.phone-stage'), offset:['start end', 'center center']});
+
+  const waiting = element => element.getBoundingClientRect().top >= innerHeight;
+  const arrive = trigger => ({trigger, start:'top 86%', once:true});
+
+  for (const heading of document.querySelectorAll('.spread h2, .coach h2, .notes h2, .release h2, .questions h2')) {
+    if (waiting(heading)) riseWords(heading, {scrollTrigger:arrive(heading)});
+  }
+  // Each group below the first screen waits lower down, then its parts settle in one after another.
+  for (const selector of ['.demo-copy', '.coach-copy', '.features-copy', '.notes dl', '.release > div:first-child', '.answers']) {
+    const group = document.querySelector(selector);
+    if (!waiting(group)) continue;
+    const parts = [...group.children].filter(part => !part.matches('.sr') && (selector === '.demo-copy' || !part.matches('h2')));
+    gsap.from(parts, {opacity:0, y:34, duration:.75, stagger:.07, ease:'back.out(1.3)', clearProps:'opacity,transform', scrollTrigger:arrive(group)});
+  }
+  // The chat arrives, its day fills in from morning to night, then the questions follow.
+  const chat = document.querySelector('.conversation');
+  if (waiting(chat)) {
+    gsap.timeline({defaults:{ease}, scrollTrigger:{trigger:chat, start:'top 78%', once:true}})
+      .from(chat, {opacity:0, y:70, scale:.96, duration:.9, clearProps:'opacity,transform'})
+      .from('.day-strip rect:not(.day-track)', {scaleX:0, transformOrigin:'0% 50%', duration:.55, stagger:.05}, .35)
+      .from('.prompts button', {opacity:0, y:18, duration:.55, stagger:.07, clearProps:'opacity,transform'}, .5);
+  }
+  // These are tied to the scroll itself. The photo drifts inside its frame and the app icon turns to face you.
+  gsap.fromTo('.features-photo', {scale:1.14, yPercent:-6}, {scale:1.14, yPercent:6, ease:'none',
+    scrollTrigger:{trigger:'.notes', start:'top bottom', end:'bottom top', scrub:true}});
+  gsap.from('.icon-stack', {rotationX:58, rotationY:-64, rotation:-30, scale:.8, ease:'none',
+    scrollTrigger:{trigger:'.release', start:'top bottom', end:'center center', scrub:.6}});
+  // The phone rises, grows and straightens as it arrives. The 3D phone replaces this one where it can run.
+  gsap.from('.handset', {y:110, scale:.86, rotation:7, ease,
+    scrollTrigger:{trigger:'.phone-stage', start:'top bottom', end:'center center', scrub:true}});
+  // The page changes height when the 3D scenes load or an answer opens, so the start points are measured again.
+  new ResizeObserver(() => ScrollTrigger.refresh(true)).observe(document.body);
 }
 
 /* The phone menu closes after a choice, a tap elsewhere or Escape. */
@@ -96,7 +128,9 @@ const stepNames = [...document.querySelectorAll('.demo-steps li')];
 const sample = {rice:160, dal:180, kcal:480, protein:18, carbs:64, fat:17};
 const dayBefore = {kcal:740, protein:49, carbs:90, fat:20};
 const DAY_GOAL = 2500;
+const GOALS = {protein:140, carbs:350, fat:70};
 const nutrients = ['protein', 'carbs', 'fat'];
+const ENERGY = [4, 4, 9]; // kcal per gram of each
 const number = value => Math.round(value).toLocaleString('en-US');
 const share = kcal => kcal / DAY_GOAL * 100 + '%';
 let counting = null;
@@ -120,10 +154,8 @@ function showStep(step, focusId) {
   if (!focusId) return;
   if (!reducedMotion.matches) {
     const parts = step === 'today-demo' ? [byId(step)] : [...byId(step).children];
-    const delay = stagger(.055);
-    animate(parts, {opacity:[0, 1]}, {duration:.22, delay});
-    animate(parts, {transform:['translateX(' + (to < from ? -46 : 46) + 'px)', 'translateX(0px)']},
-      {type:'spring', visualDuration:.42, bounce:.16, delay});
+    gsap.fromTo(parts, {opacity:0, x:to < from ? -46 : 46},
+      {opacity:1, x:0, duration:.55, stagger:.055, ease:'back.out(1.2)', overwrite:true, clearProps:'opacity,transform'});
   }
   byId(focusId).focus({preventScroll:true});
 }
@@ -141,11 +173,29 @@ function showToday(meal, part = 1) {
   const total = key => dayBefore[key] + (meal ? meal[key] * part : 0);
   byId('today-kcal').textContent = number(total('kcal'));
   byId('today-left').textContent = number(DAY_GOAL - total('kcal'));
-  byId('today-bar').style.width = share(total('kcal'));
-  for (const key of nutrients) {
-    // Whole numbers while counting; half grams only appear in the final value.
-    byId('today-' + key).textContent = part < 1 ? Math.round(total(key)) : total(key);
-  }
+  byId('today-meals').textContent = meal ? 5 : 4;
+  byId('today-ring').setAttribute('stroke-dasharray', total('kcal') / DAY_GOAL + ' 1');
+  const energy = nutrients.map((key, i) => total(key) * ENERGY[i]);
+  const sum = energy[0] + energy[1] + energy[2];
+  const shares = wholeShares(energy.map(value => value / sum * 100));
+  let start = 0;
+  nutrients.forEach((key, i) => {
+    byId('today-' + key).textContent = Math.round(total(key));
+    byId('today-' + key + '-bar').setAttribute('width', 222 * total(key) / GOALS[key]);
+    byId('today-' + key + '-share').textContent = shares[i] + '%';
+    const part = byId('today-' + key + '-part');
+    part.setAttribute('stroke-dasharray', energy[i] / sum - .009 + ' 1');
+    part.setAttribute('transform', `rotate(${start / sum * 360 - 90} 162.5 1492.5)`);
+    start += energy[i];
+  });
+}
+
+// Whole percentages that always add up to 100, rounded the way the app does it.
+function wholeShares(exact) {
+  const shares = exact.map(Math.floor);
+  const left = 100 - shares.reduce((a, b) => a + b, 0);
+  [0, 1, 2].sort((a, b) => exact[b] % 1 - exact[a] % 1).slice(0, left).forEach(i => shares[i]++);
+  return shares;
 }
 
 function openToday(meal) {
@@ -157,7 +207,8 @@ function openToday(meal) {
     return;
   }
   showToday(meal, 0);
-  counting = animate(0, 1, {duration:1, delay:.45, ease, onUpdate:part => showToday(meal, part)});
+  const count = {part:0};
+  counting = gsap.to(count, {part:1, duration:1, delay:.45, ease, onUpdate:() => showToday(meal, count.part)});
 }
 
 scan.addEventListener('click', () => {
@@ -187,14 +238,14 @@ byId('snap-confirm').addEventListener('click', () => {
   byId('snap-day-added').style.width = share(meal.kcal);
   showStep('snap-logged', 'snap-open-today');
   if (!reducedMotion.matches) {
-    animate('.snap-tick path', {strokeDashoffset:[40, 0]}, {duration:.45, delay:.2, ease:'easeOut'});
-    animate('#snap-day-added', {width:['0%', share(meal.kcal)]}, {duration:.7, delay:.45, ease});
+    gsap.fromTo('.snap-tick path', {strokeDashoffset:40}, {strokeDashoffset:0, duration:.45, delay:.2, ease:'power1.out'});
+    gsap.fromTo('#snap-day-added', {width:'0%'}, {width:share(meal.kcal), duration:.7, delay:.45, ease});
   }
   announce('Meal logged. ' + meal.kcal + ' kcal added to Today.');
 });
 byId('snap-open-today').addEventListener('click', () => openToday(estimate()));
 restart.addEventListener('click', () => {
-  counting?.stop();
+  counting?.kill();
   portions.querySelector('[value="1"]').checked = true;
   estimate();
   showToday(null);

@@ -12,7 +12,7 @@ try {
   const [message] = await once(child.stdout, 'data', {signal:AbortSignal.timeout(10000)});
   const base = new URL(String(message).trim().split(' ').at(-1));
   const pages = new Map();
-  const apkPath = '/downloads/SetOne-v28.apk';
+  const apkPath = '/downloads/SetOne-v35.apk';
   for (const [path, status] of [['/',200], ['/privacy/',200], ['/privacy/not-a-page',404]]) {
     const response = await fetch(new URL(path, base));
     assert.equal(response.status, status);
@@ -36,10 +36,26 @@ try {
       if (url.hash) assert.ok((await target.text()).includes('id="' + url.hash.slice(1) + '"'), raw);
     }
   }
-  for (const path of ['assets/newsreader.woff2','assets/public.woff2']) {
+  for (const path of ['assets/newsreader.woff2','assets/public.woff2','assets/host-grotesk-400.woff2','assets/host-grotesk-600.woff2','assets/host-grotesk-700.woff2']) {
     const head = await fetch(new URL(path,base), {method:'HEAD'});
     assert.equal(head.headers.get('content-type'),'font/woff2');
     assert.ok(Number(head.headers.get('content-length')) > 0);
+  }
+  const landing = pages.get('/');
+  assert.match(landing, /<link rel="stylesheet" href="site\.css">/);
+  assert.match(landing, /<canvas id="day-canvas"/);
+  assert.match(landing, /<canvas id="inside-canvas"/);
+  const world = await fetch(new URL('/world.js', base), {method:'HEAD'});
+  assert.equal(world.status, 200);
+  assert.match(world.headers.get('content-type') ?? '', /^text\/javascript/);
+  assert.ok(Number(world.headers.get('content-length')) > 0);
+  for (const [, srcset] of landing.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const candidate of srcset.split(',')) {
+      const [path] = candidate.trim().split(/\s+/, 1);
+      const asset = await fetch(new URL(path, base), {method:'HEAD'});
+      assert.equal(asset.status, 200, path);
+      assert.match(asset.headers.get('content-type') ?? '', /^image\//, path);
+    }
   }
   for (const path of ['not-a-page','README.md','check.mjs']) assert.equal((await fetch(new URL(path,base))).status,404);
   assert.equal((await fetch(base,{method:'POST'})).status,405);
@@ -84,10 +100,10 @@ try {
   const apk = await fetch(new URL(apkPath,base));
   assert.equal(apk.status, 200);
   assert.equal(apk.headers.get('content-type'), 'application/vnd.android.package-archive');
-  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v28.apk"');
+  assert.equal(apk.headers.get('content-disposition'), 'attachment; filename="SetOne-v35.apk"');
   const hash = createHash('sha256');
   for await (const chunk of apk.body) hash.update(chunk);
-  assert.equal(hash.digest('hex'), '93b86c8c5c3633f061bd9a22793e126fcc7342ca03b71e638152956426fbd198');
+  assert.equal(hash.digest('hex'), '3e3b64685c642caf04d233842efed771f4dd83a0a5a3ca12899eee27e6881772');
   console.log('PASS: pages, internal links, fragments, local assets, privacy route, 404 page, response headers and preview HTTP behavior.');
   console.log('PASS: Android APK link, download headers and SHA-256.');
   if (process.argv.includes('--launch')) {

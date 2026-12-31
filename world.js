@@ -244,89 +244,30 @@ function label(w, h, draw, pixels = 640) {
   mesh.redraw(draw);
   return mesh;
 }
-function text(context, value, x, y, size, {color = '#211d17', weight = 700, serif = false, align = 'left'} = {}) {
+function text(context, value, x, y, size, {color = '#211d17', weight = 700, app = false, align = 'left'} = {}) {
   context.fillStyle = color;
   context.textAlign = align;
-  context.font = serif ? `italic 500 ${size}px News, Georgia, serif` : `${weight} ${size}px Public, Arial, sans-serif`;
+  context.font = app ? `600 ${Math.round(size * .84)}px Host, Arial, sans-serif` : `${weight} ${size}px Public, Arial, sans-serif`;
   context.fillText(value, x, y);
 }
 
+// Pictures are cached for a week. Raise this number when one changes, here and in index.html.
+const asset = name => `/assets/${name}.webp?v=34`;
 function loader(stage) {
   const textures = new TextureLoader();
   return name => {
-    const texture = textures.load(`/assets/${name}.webp`, () => stage.wake());
+    const texture = textures.load(asset(name), () => stage.wake());
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 8;
     return texture;
   };
 }
 
-/* The 3D phone is 12% shorter than a real one. Leaving out some rows of each 720 x 1536
-   screenshot (from, to) keeps the text and icons from looking squashed. */
+/* Captures of the app, 720 x 1350 to fit the 3D phone, which is a little shorter than a real one. */
 const SCREENS = {
-  today: {file:'app-today-demo', skip:[892, 1108]},
-  schedule: {file:'app-schedule-demo', skip:[820, 960]},
-  nutrition: {file:'app-nutrition-cropped', skip:[104, 232]},
-  activities: {file:'app-activities-demo', skip:[510, 694]},
-  water: {file:'app-water-cropped', skip:[1350, 1536]},
-  study: {file:'app-study-demo', skip:[0, 0]}, // already drawn at this height
+  today: 'app-today-demo', schedule: 'app-schedule-demo', nutrition: 'app-nutrition-cropped', activities: 'app-activities-demo',
+  water: 'app-water-cropped', study: 'app-study-demo', x23: 'app-x23-demo',
 };
-// Share the interactive preview's icons and prompt labels with the 3D phone.
-function drawCoach(c) {
-  const ink = '#f6f2e8', muted = '#bdb6aa', gold = '#f4e04d';
-  const label = (s,x,y,size,color=ink,weight=400,serif=false,align='left') =>
-    text(c,s,x,y,size,{color,weight,serif,align});
-  const panel = (x,y,w,h,r,color) => {
-    c.beginPath();
-    if (c.roundRect) c.roundRect(x,y,w,h,r);
-    else c.rect(x,y,w,h);
-    c.fillStyle = color;
-    c.fill();
-  };
-  const icon = (element,x,y,color) => {
-    c.save();
-    c.translate(x,y);
-    c.scale(1.8,1.8);
-    c.lineWidth = 1.8;
-    c.lineCap = c.lineJoin = 'round';
-    c.strokeStyle = color;
-    c.stroke(new Path2D(element.querySelector('path').getAttribute('d')));
-    c.restore();
-  };
-  const bg = c.createRadialGradient(600,0,0,600,0,1120);
-  bg.addColorStop(0,'#493b22');
-  bg.addColorStop(1,'#191714');
-  c.fillStyle = bg;
-  c.fillRect(0,0,720,1350);
-  label('‹',46,60,52);
-  label('Coach',360,40,34,ink,500,true,'center');
-  label('You approve every change',360,77,24,muted,400,false,'center');
-  c.drawImage(document.querySelector('.coach-logo img'),28,125,76,76);
-  panel(74,170,42,42,21,gold);
-  icon(document.querySelector('.coach-logo'),73,169,'#191714');
-  label('Hi, I’m Coach.',28,261,48,ink,500,true);
-  label('Ask about your day, meals, study or training. I’ll suggest',28,311,24,muted);
-  label('changes and you decide what gets saved.',28,344,24,muted);
-  label('Try asking',28,408,32,ink,500,true);
-  panel(20,430,680,376,28,'#1e1c1a');
-  const prompts = document.querySelectorAll('.prompts button');
-  prompts.forEach((button,i) => {
-    const y = 430 + i * 94;
-    const svg = button.querySelector('svg');
-    const style = getComputedStyle(svg);
-    if (i) panel(25,y,670,1,0,'#393531');
-    panel(40,y+22,50,50,14,style.backgroundColor);
-    icon(svg,43,y+25,style.color);
-    label(button.querySelector('b').textContent,108,y+42,26,ink,700);
-    label(button.querySelector('span').lastChild.textContent,108,y+74,24,muted);
-    label('↑',660,y+55,26,muted);
-  });
-  panel(18,1228,684,82,41,'#35332e');
-  label(prompts[0].dataset.question,40,1278,26);
-  panel(628,1236,66,66,33,gold);
-  label('↑',661,1280,33,'#171612',500,false,'center');
-  panel(288,1330,144,6,3,ink);
-}
 function phoneScreen(stage, name) {
   const canvas = document.createElement('canvas');
   canvas.width = 720;
@@ -334,23 +275,13 @@ function phoneScreen(stage, name) {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
-  if (name === 'coach') {
-    drawCoach(canvas.getContext('2d'));
-    return texture;
-  }
   const image = new Image();
   image.onload = () => {
-    const [from, to] = screen.skip;
-    const scale = canvas.height / (image.height - (to - from));
-    const seam = Math.round(from * scale);
-    const c = canvas.getContext('2d');
-    if (from) c.drawImage(image, 0, 0, 720, from, 0, 0, 720, seam);
-    if (to < image.height) c.drawImage(image, 0, to, 720, image.height - to, 0, seam, 720, canvas.height - seam);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
     texture.needsUpdate = true;
     stage.wake();
   };
-  const screen = SCREENS[name];
-  image.src = `/assets/${screen.file}.webp`;
+  image.src = asset(SCREENS[name]);
   return texture;
 }
 
@@ -398,7 +329,7 @@ function plannerModel() {
   add(board, slab(1.56, 1.3, .05, .07), material(0xf6f1e2, .85));
   add(board, box(.09, 1.3, .1, .03), material(0xd9c22f, .5), -.77, 0, .04);
   const sheet = label(1.5, 1.3, (c, w) => {
-    text(c, 'Schedule', 52, 76, 58, {serif:true});
+    text(c, 'Schedule', 52, 76, 58, {app:true});
     text(c, 'TUE 22 DEC', w - 28, 70, 24, {align:'right', color:'#5f594b'});
     for (let i = 0; i < 5; i++) {
       const y = 104 + i * 88;
@@ -495,7 +426,7 @@ function mealModel(texture) {
   const food = add(bowl, new CircleGeometry(.655, 72), new MeshStandardMaterial({map:texture, roughness:.55}), 0, .365, 0);
   food.rotation.x = -Math.PI / 2;
   const paint = logged => (c, w) => {
-    text(c, 'Rice & dal', 40, 96, 76, {serif:true, color:'#32251d'});
+    text(c, 'Rice & dal', 40, 96, 76, {app:true, color:'#32251d'});
     text(c, logged ? '480' : '0', 40, 262, 150, {color:'#32251d'});
     text(c, 'kcal', logged ? 310 : 142, 262, 52, {weight:500, color:'#5d4a38'});
     c.fillStyle = logged ? '#b9551b' : '#5d4a38';
@@ -530,8 +461,8 @@ function studyModel() {
   add(book, box(1.2, .045, 1.5, .02), cover, 0, .235);
   add(book, box(.06, .25, 1.5, .025), cover, -.585, .13);
   const title = label(1.02, 1.3, (c, w) => {
-    text(c, 'Cell', 34, 130, 124, {serif:true, color:'#f3f6e6'});
-    text(c, 'division', 34, 244, 124, {serif:true, color:'#f3f6e6'});
+    text(c, 'Cell', 34, 130, 124, {app:true, color:'#f3f6e6'});
+    text(c, 'division', 34, 244, 124, {app:true, color:'#f3f6e6'});
     text(c, 'Biology', 34, 330, 44, {weight:600, color:'#dcebd3'});
     for (const [x, y, r] of [[w * .4, 590, 118], [w * .67, 590, 118]]) {
       c.lineWidth = 12;
@@ -550,7 +481,7 @@ function studyModel() {
     c.fillStyle = '#2f5e36';
     c.fillRect(0, 0, 640, 108);
     text(c, 'Next review', 40, 74, 50, {color:'#f3f6e6'});
-    text(c, date, 40, 236, 98, {serif:true, color:'#203326'});
+    text(c, date, 40, 236, 98, {app:true, color:'#203326'});
     text(c, 'in ' + gap, 40, 340, 58, {weight:600, color:'#3b5a40'});
   };
   const card = flipCard(1, .62, 0xe3f2dc, paint(checked('rating')));
@@ -906,7 +837,7 @@ async function buildInside(canvas) {
   scene.add(rig);
   const shade = new Color();
   const layers = [];
-  for (const [i, name] of ['today', 'schedule', 'nutrition', 'activities', 'water', 'coach'].entries()) {
+  for (const [i, name] of ['today', 'schedule', 'nutrition', 'activities', 'water', 'x23'].entries()) {
     await breath();
     // The first and last screens are whole phones: one comes from the dial, the other goes on to the demo.
     const whole = !i || i === 5;
@@ -1078,7 +1009,7 @@ async function buildInside(canvas) {
 }
 
 /* ---------- start ---------- */
-const fonts = Promise.all([document.fonts.load('700 20px Public'), document.fonts.load('italic 500 20px News')]);
+const fonts = Promise.all([document.fonts.load('700 20px Public'), document.fonts.load('600 20px Host')]);
 const failed = error => {
   root.classList.remove('world3d');
   console.error('3D scene unavailable', error);

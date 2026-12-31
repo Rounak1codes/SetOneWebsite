@@ -68,6 +68,8 @@ a:focus-visible, button:focus-visible { outline-color: #685810; }
   background: linear-gradient(transparent 67%, #f4e04d 67% 92%, transparent 92%);
 }
 .lead h1 em::before { content: none; }
+/* scene.js clips headline words while they rise. The extra room keeps the tails of g and y whole. */
+.word-mask { padding: .1em .08em .2em; margin: -.1em -.08em -.2em; }
 .deck {
   max-width: 48ch;
   margin: 0 auto 18px;
